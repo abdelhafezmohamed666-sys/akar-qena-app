@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عقار | AKAR - أول منصة موثوقة لبيع وشراء العقارات في محافظة قنا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #14533c;
+      --primary-hover: #0f3f2d;
+      --primary-light: #e8f3ee;
+      --accent: #d97706;
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* Navbar */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .nav-btn:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .badge-count {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #1d6f51 100%);
+      color: #fff;
+      padding: 3rem 1.25rem;
+      text-align: center;
+    }
+
+    .hero-content {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .hero h2 {
+      font-size: 1.95rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      line-height: 1.35;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      opacity: 0.95;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Search & Filter Bar */
+    .filter-box {
+      background: var(--surface);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      max-width: 1100px;
+      margin: -2rem auto 2rem;
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 850px) {
+      .filter-box {
+        grid-template-columns: 1fr 1fr;
+        margin: 1rem;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .filter-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-group input,
+    .input-group select,
+    .form-control {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus,
+    .input-group select:focus,
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.25rem 3rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .section-header h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Properties Grid */
+    .properties-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.09);
+    }
+
+    .card-img-wrap {
+      position: relative;
+      height: 200px;
+      background: #e5e7eb;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .tag-purpose {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.25rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .tag-type {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-main);
+      padding: 0.25rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .card-body {
+      padding: 1.2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .trust-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .badge-source {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-verified {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .card-price {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-location {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .card-plot {
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+    }
+
+    .card-specs {
+      display: flex;
+      gap: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .privacy-note {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 0.7rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.7rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+      margin-top: auto;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Views Management */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* Add Property Form & Admin Panel */
+    .panel-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      max-width: 750px;
+      margin: 2rem auto;
+    }
+
+    .panel-box.wide {
+      max-width: 1100px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-group.hidden {
+      display: none;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    /* Admin Stats & Table */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-card {
+      background: var(--primary-light);
+      border: 1px solid #cce3d8;
+      padding: 1.2rem;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat-card h4 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-card p {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 0.85rem;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .status-pill {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 650px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      background: #f3f4f6;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .modal-img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 0.85rem;
+    }
+
+    .modal-trust-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      margin-bottom: 0.85rem;
+    }
+
+    .shield-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 0.9rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      color: #065f46;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.9rem 1.3rem;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      font-weight: 700;
+      display: none;
+      z-index: 1000;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-container">
+      <div class="brand" onclick="switchView('browse')">
+        <div class="brand-icon">ع</div>
+        <div class="brand-text">
+          <h1>عقار</h1>
+          <span>AKAR • محافظة قنا</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-btn active" id="tab-browse" onclick="switchView('browse')">تصفح العقارات</button>
+        <button class="nav-btn" id="tab-add" onclick="switchView('add')">+ أضف قطعة / عقار</button>
+        <button class="nav-btn" id="tab-admin" onclick="switchView('admin')">
+          لوحة الإدارة <span class="badge-count" id="req-badge">1</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- VIEW 1: BROWSE PROPERTIES -->
+  <section id="view-browse" class="view-section active">
+    <div class="hero">
+      <div class="hero-content">
+        <span class="hero-pill">🛡️ أمان وثقة للطرفين — جميع معلومات الاتصال محمية عبر إدارة المنصة</span>
+        <h2>أول منصة موثوقة لبيع وشراء العقارات في محافظة قنا</h2>
+        <p>امتلك عقارك أو قطعتك في قنا في المكان اللي يناسبك وبالسعر المناسب، مع مراجعة كاملة وحماية للخصوصية للطرفين.</p>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-box">
+      <div class="input-group">
+        <input type="text" id="filter-search" placeholder="ابحث في قنا (مثال: قنا الجديدة، نجع حمادي، قوص، دشنا، رقم القطعة)..." oninput="renderProperties()" />
+      </div>
+      <div class="input-group">
+        <select id="filter-type" onchange="renderProperties()">
+          <option value="all">كل الأنواع</option>
+          <option value="أرض">أرض / قطعة</option>
+          <option value="شقة">شقة سكنية</option>
+          <option value="فيلا">فيلا</option>
+          <option value="تجاري">مقر تجاري / إداري</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <select id="filter-purpose" onchange="renderProperties()">
+          <option value="all">بيع وإيجار</option>
+          <option value="للبيع">للبيع</option>
+          <option value="للإيجار">للإيجار</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <select id="filter-sort" onchange="renderProperties()">
+          <option value="newest">الأحدث أولاً</option>
+          <option value="price-asc">السعر: الأقل للأعلى</option>
+          <option value="price-desc">السعر: الأعلى للأقل</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="section-header">
+        <h3>العقارات والقطع المتاحة في محافظة قنا (<span id="prop-count">0</span>)</h3>
+        <span style="font-size: 0.85rem; color: var(--text-muted);">الخصوصية محمية — التواصل يتم عبر الإدارة</span>
+      </div>
+      <div class="properties-grid" id="properties-grid"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ADD PROPERTY (SELLER SIMULATION) -->
+  <section id="view-add" class="view-section">
+    <div class="container">
+      <div class="panel-box">
+        <h3 style="color: var(--primary); font-size: 1.4rem;">إضافة قطعة أو عقار جديد — محافظة قنا</h3>
+        <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 0.3rem;">
+          جميع معلومات الاتصال محمية والخصوصية محمية ولا تظهر لأي مشترٍ.
+        </p>
+
+        <form id="add-property-form" class="form-grid" onsubmit="handleAddProperty(event)">
+          <div class="form-group full">
+            <label>عنوان الإعلان</label>
+            <input type="text" id="p-title" class="form-control" placeholder="مثال: قطعة أرض مميزة بحدود واضحة في قنا الجديدة" required />
+          </div>
+
+          <div class="form-group">
+            <label>المحافظة</label>
+            <input type="text" id="p-governorate" class="form-control" value="محافظة قنا" readonly style="background:#f3f4f6;" />
+          </div>
+
+          <div class="form-group">
+            <label>المركز / المدينة / المنطقة في قنا</label>
+            <input type="text" id="p-location" class="form-control" placeholder="مثال: قنا الجديدة - الحي السكني أو نجع حمادي" required />
+          </div>
+
+          <div class="form-group">
+            <label>رقم القطعة</label>
+            <input type="text" id="p-plot" class="form-control" placeholder="مثال: قطعة 48 - مجاورة 3" required />
+          </div>
+
+          <div class="form-group">
+            <label>نوع العقار</label>
+            <select id="p-type" class="form-control" onchange="toggleRoomsField()">
+              <option value="أرض">أرض / قطعة</option>
+              <option value="شقة">شقة</option>
+              <option value="فيلا">فيلا</option>
+              <option value="تجاري">تجاري</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>الغرض</label>
+            <select id="p-purpose" class="form-control">
+              <option value="للبيع">للبيع</option>
+              <option value="للإيجار">للإيجار</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>صفة العارض</label>
+            <select id="p-source" class="form-control">
+              <option value="مالك مباشر">مالك مباشر</option>
+              <option value="وسيط معتمد">وسيط معتمد</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>السعر (بالجنيه المصري)</label>
+            <input type="number" id="p-price" class="form-control" placeholder="مثال: 1850000" required />
+          </div>
+
+          <div class="form-group">
+            <label>المساحة (متر مربع)</label>
+            <input type="number" id="p-area" class="form-control" placeholder="مثال: 300" required />
+          </div>
+
+          <div class="form-group hidden" id="rooms-group">
+            <label>عدد الغرف</label>
+            <input type="number" id="p-rooms" class="form-control" value="0" min="0" />
+          </div>
+
+          <div class="form-group">
+            <label>اسم البائع</label>
+            <input type="text" id="p-seller-name" class="form-control" placeholder="الاسم الكامل للبائع" required />
+          </div>
+
+          <div class="form-group">
+            <label>رقم هاتف البائع</label>
+            <input type="tel" id="p-seller-phone" class="form-control" placeholder="010xxxxxxxx" required />
+          </div>
+
+          <div class="form-group full">
+            <label>وصف تفصيلي للقطعة أو العقار</label>
+            <textarea id="p-desc" class="form-control" rows="3" placeholder="اكتب تفاصيل الموقع، الحدود، المميزات..." required></textarea>
+          </div>
+
+          <div class="form-group full">
+            <button type="submit" class="btn-primary">نشر في النسخة التجريبية</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: ADMIN PANEL (MEDIATION DASHBOARD) -->
+  <section id="view-admin" class="view-section">
+    <div class="container">
+      <div class="panel-box wide">
+        <div class="section-header">
+          <div>
+            <h3>لوحة تحكم الإدارة — طلبات التواصل والوساطة (محافظة قنا)</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">هنا تظهر طلبات المشترين مع بيانات البائع للتنسيق بين الطرفين عبر الإدارة.</p>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <h4 id="stat-props">0</h4>
+            <p>إجمالي العقارات والقطع في قنا</p>
+          </div>
+          <div class="stat-card">
+            <h4 id="stat-reqs">0</h4>
+            <p>طلبات التواصل عبر الإدارة</p>
+          </div>
+          <div class="stat-card">
+            <h4>100%</h4>
+            <p>الخصوصية محمية</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>العقار / رقم القطعة</th>
+                <th>بيانات المشتري</th>
+                <th>ملاحظة المشتري</th>
+                <th>بيانات البائع (للتنسيق الإداري)</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="admin-requests-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROPERTY DETAILS & MEDIATED CONTACT MODAL -->
+  <div class="modal-backdrop" id="property-modal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <img id="m-img" class="modal-img" src="" alt="صورة العقار" />
+
+      <div class="modal-trust-bar">
+        <span id="m-source" class="badge-source"></span>
+        <span class="badge-verified">✓ تمت المراجعة</span>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <span id="m-badge" style="background:var(--primary-light); color:var(--primary); padding:0.25rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.85rem;"></span>
+        <span id="m-price" style="font-size:1.4rem; font-weight:800; color:var(--primary);"></span>
+      </div>
+
+      <h3 id="m-title" style="margin: 0.6rem 0 0.3rem; font-size:1.3rem;"></h3>
+      <p id="m-location" style="color:var(--text-muted); font-size:0.95rem; margin-bottom:0.35rem;"></p>
+      <p id="m-plot" style="font-weight:700; font-size:0.92rem; color:var(--primary); margin-bottom:0.5rem;"></p>
+      <p id="m-specs" style="font-weight:700; font-size:0.92rem; margin-bottom:0.8rem;"></p>
+      <p id="m-desc" style="font-size:0.95rem; color:#374151; margin-bottom:1rem;"></p>
+
+      <div class="shield-box">
+        <strong>🔒 الخصوصية محمية:</strong><br />
+        جميع معلومات الاتصال الخاصة بالبائع محمية ولا تظهر للمشتري. أرسل طلبك أدناه وسيقوم فريق الإدارة بالتواصل معك وترتيب المعاينة.
+      </div>
+
+      <form id="contact-request-form" onsubmit="handleContactRequest(event)">
+        <input type="hidden" id="m-prop-id" />
+        <div class="form-grid" style="margin-top:0.5rem;">
+          <div class="form-group">
+            <label>اسمك الكامل (المشتري)</label>
+            <input type="text" id="b-name" class="form-control" placeholder="أدخل اسمك" required />
+          </div>
+          <div class="form-group">
+            <label>رقم هاتفك للتواصل</label>
+            <input type="tel" id="b-phone" class="form-control" placeholder="01xxxxxxxxx" required />
+          </div>
+          <div class="form-group full">
+            <label>رسالتك أو الموعد المناسب للمعاينة</label>
+            <input type="text" id="b-note" class="form-control" placeholder="مثال: مهتم بالقطعة وأرغب في المعاينة" required />
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn-primary">إرسال طلب تواصل لإدارة المنصة</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <footer>
+    نسخة تجريبية أولية (MVP) — منصة <strong>عقار | AKAR</strong> (محافظة قنا) © 2026
+  </footer>
+
+  <script>
+    // Initial Sample Properties in Qena Governorate
+    let properties = [
+      {
+        id: 101,
+        title: "قطعة أرض سكنية مميزة بحدود واضحة",
+        type: "أرض",
+        purpose: "للبيع",
+        source: "مالك مباشر",
+        plotNumber: "قطعة 24 - الحي السكني",
+        price: 1950000,
+        area: 300,
+        rooms: 0,
+        location: "محافظة قنا - قنا الجديدة",
+        desc: "قطعة مستوية بالكامل بحدود واضحة ومراجعة، موقع ممتاز قريب من الخدمات والمحاور الرئيسية.",
+        image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
+        sellerName: "أ. محمود عبد الرحيم",
+        sellerPhone: "01001234567"
+      },
+      {
+        id: 102,
+        title: "شقة تشطيب لوكس قريبة من الخدمات",
+        type: "شقة",
+        purpose: "للبيع",
+        source: "وسيط معتمد",
+        plotNumber: "قطعة 112 - عمارة 7",
+        price: 1450000,
+        area: 145,
+        rooms: 3,
+        location: "محافظة قنا - نجع حمادي",
+        desc: "شقة مشطبة وجاهزة للسكن، تهوية جيدة وإطلالة مفتوحة، قريبة من المواصلات والخدمات.",
+        image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
+        sellerName: "م. حسن علي منصور",
+        sellerPhone: "01023456789"
+      },
+      {
+        id: 103,
+        title: "فيلا بحديقة خاصة في موقع هادئ",
+        type: "فيلا",
+        purpose: "للبيع",
+        source: "مالك مباشر",
+        plotNumber: "قطعة 8 - منطقة الفيلات",
+        price: 5200000,
+        area: 380,
+        rooms: 4,
+        location: "محافظة قنا - قنا الجديدة",
+        desc: "فيلا مستقلة بحديقة خاصة، تصميم عملي، تصلح للسكن العائلي الفاخر.",
+        image: "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=800&q=80",
+        sellerName: "د. سامح عبد الله",
+        sellerPhone: "01119876543"
+      },
+      {
+        id: 104,
+        title: "مقر تجاري / إداري على شارع رئيسي",
+        type: "تجاري",
+        purpose: "للإيجار",
+        source: "وسيط معتمد",
+        plotNumber: "قطعة 55 - شارع رئيسي",
+        price: 18000,
+        area: 110,
+        rooms: 3,
+        location: "محافظة قنا - مدينة قوص",
+        desc: "موقع حيوي مناسب لنشاط تجاري أو مكتب إداري أو عيادة، واجهة واضحة.",
+        image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
+        sellerName: "أ. عادل إبراهيم",
+        sellerPhone: "01223344556"
+      }
+    ];
+
+    // Initial Sample Mediation Request
+    let contactRequests = [
+      {
+        propTitle: "قطعة أرض سكنية مميزة بحدود واضحة",
+        plotNumber: "قطعة 24 - الحي السكني",
+        buyerName: "كريم عادل",
+        buyerPhone: "01099887766",
+        note: "أرغب في معرفة تفاصيل المعاينة للقطعة في قنا الجديدة.",
+        sellerInfo: "أ. محمود عبد الرحيم — 01001234567",
+        status: "جديد - بانتظار الإدارة"
+      }
+    ];
+
+    function toggleRoomsField() {
+      const type = document.getElementById('p-type').value;
+      const roomsGroup = document.getElementById('rooms-group');
+      const roomsInput = document.getElementById('p-rooms');
+
+      if (type === 'أرض') {
+        roomsGroup.classList.add('hidden');
+        roomsInput.value = 0;
+      } else {
+        roomsGroup.classList.remove('hidden');
+        if (Number(roomsInput.value) < 1) roomsInput.value = 3;
+      }
+    }
+
+    function formatPrice(num, purpose) {
+      const formatted = Number(num).toLocaleString('ar-EG');
+      return purpose === 'للإيجار' ? `${formatted} ج.م / شهرياً` : `${formatted} ج.م`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3500);
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(`view-${viewName}`).classList.add('active');
+      document.getElementById(`tab-${viewName}`).classList.add('active');
+
+      if (viewName === 'admin') renderAdmin();
+      if (viewName === 'add') toggleRoomsField();
+    }
+
+    function renderProperties() {
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const type = document.getElementById('filter-type').value;
+      const purpose = document.getElementById('filter-purpose').value;
+      const sort = document.getElementById('filter-sort').value;
+
+      let filtered = properties.filter(p => {
+        const matchSearch =
+          p.title.toLowerCase().includes(search) ||
+          p.location.toLowerCase().includes(search) ||
+          p.plotNumber.toLowerCase().includes(search);
+        const matchType = type === 'all' || p.type === type;
+        const matchPurpose = purpose === 'all' || p.purpose === purpose;
+        return matchSearch && matchType && matchPurpose;
+      });
+
+      if (sort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+      if (sort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+
+      document.getElementById('prop-count').textContent = filtered.length;
+      const grid = document.getElementById('properties-grid');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:2rem; color:var(--text-muted);">لا توجد عقارات أو قطع مطابقة لبحثك حالياً.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const showRooms = p.type !== 'أرض' && Number(p.rooms) > 0;
+        return `
+          <div class="card">
+            <div class="card-img-wrap">
+              <img src="${p.image}" alt="${p.title}" />
+              <span class="tag-purpose">${p.purpose}</span>
+              <span class="tag-type">${p.type}</span>
+            </div>
+            <div class="card-body">
+              <div class="trust-strip">
+                <span class="badge-source">${p.source}</span>
+                <span class="badge-verified">✓ تمت المراجعة</span>
+              </div>
+              <div class="card-price">${formatPrice(p.price, p.purpose)}</div>
+              <h4 class="card-title">${p.title}</h4>
+              <div class="card-location">📍 ${p.location}</div>
+              <div class="card-plot">🔢 رقم القطعة: ${p.plotNumber}</div>
+              <div class="card-specs">
+                <span>📐 ${p.area} م²</span>
+                ${showRooms ? `<span>🛏️ ${p.rooms} غرف</span>` : ''}
+              </div>
+              <div class="privacy-note">🔒 جميع معلومات الاتصال محمية — الخصوصية محمية</div>
+              <button class="btn-primary" onclick="openPropertyModal(${p.id})">التفاصيل وطلب تواصل</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPropertyModal(id) {
+      const prop = properties.find(p => p.id === id);
+      if (!prop) return;
+
+      const showRooms = prop.type !== 'أرض' && Number(prop.rooms) > 0;
+
+      document.getElementById('m-prop-id').value = prop.id;
+      document.getElementById('m-img').src = prop.image;
+      document.getElementById('m-source').textContent = prop.source;
+      document.getElementById('m-badge').textContent = `${prop.type} • ${prop.purpose}`;
+      document.getElementById('m-price').textContent = formatPrice(prop.price, prop.purpose);
+      document.getElementById('m-title').textContent = prop.title;
+      document.getElementById('m-location').textContent = `📍 ${prop.location}`;
+      document.getElementById('m-plot').textContent = `🔢 رقم القطعة: ${prop.plotNumber}`;
+      document.getElementById('m-specs').textContent = `المساحة: ${prop.area} م²${showRooms ? ` | عدد الغرف: ${prop.rooms}` : ''}`;
+      document.getElementById('m-desc').textContent = prop.desc;
+
+      document.getElementById('property-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('property-modal').classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'property-modal') closeModal();
+    }
+
+    function handleContactRequest(e) {
+      e.preventDefault();
+      const propId = Number(document.getElementById('m-prop-id').value);
+      const prop = properties.find(p => p.id === propId);
+
+      const buyerName = document.getElementById('b-name').value.trim();
+      const buyerPhone = document.getElementById('b-phone').value.trim();
+      const note = document.getElementById('b-note').value.trim();
+
+      contactRequests.unshift({
+        propTitle: prop.title,
+        plotNumber: prop.plotNumber,
+        buyerName,
+        buyerPhone,
+        note,
+        sellerInfo: `${prop.sellerName} — ${prop.sellerPhone}`,
+        status: "جديد - بانتظار الإدارة"
+      });
+
+      document.getElementById('req-badge').textContent = contactRequests.length;
+      document.getElementById('contact-request-form').reset();
+      closeModal();
+      showToast("✅ تم إرسال طلبك لإدارة المنصة بنجاح!");
+    }
+
+    function handleAddProperty(e) {
+      e.preventDefault();
+      const type = document.getElementById('p-type').value;
+      const subArea = document.getElementById('p-location').value.trim();
+      const fullLocation = subArea.includes("قنا") ? subArea : `محافظة قنا - ${subArea}`;
+      const roomsVal = type === 'أرض' ? 0 : (Number(document.getElementById('p-rooms').value) || 0);
+
+      const newProp = {
+        id: Date.now(),
+        title: document.getElementById('p-title').value.trim(),
+        type,
+        purpose: document.getElementById('p-purpose').value,
+        source: document.getElementById('p-source').value,
+        plotNumber: document.getElementById('p-plot').value.trim(),
+        price: Number(document.getElementById('p-price').value),
+        area: Number(document.getElementById('p-area').value),
+        rooms: roomsVal,
+        location: fullLocation,
+        desc: document.getElementById('p-desc').value.trim(),
+        image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80",
+        sellerName: document.getElementById('p-seller-name').value.trim(),
+        sellerPhone: document.getElementById('p-seller-phone').value.trim()
+      };
+
+      properties.unshift(newProp);
+      document.getElementById('add-property-form').reset();
+      document.getElementById('p-governorate').value = "محافظة قنا";
+      toggleRoomsField();
+      renderProperties();
+      switchView('browse');
+      showToast("✅ تم إضافة العقار/القطعة وحماية معلومات الاتصال بنجاح!");
+    }
+
+    function renderAdmin() {
+      document.getElementById('stat-props').textContent = properties.length;
+      document.getElementById('stat-reqs').textContent = contactRequests.length;
+
+      const tbody = document.getElementById('admin-requests-table');
+      tbody.innerHTML = contactRequests.map(r => `
+        <tr>
+          <td><strong>${r.propTitle}</strong><br><span style="font-size:0.82rem; color:var(--primary);">${r.plotNumber}</span></td>
+          <td>${r.buyerName}<br><span style="color:var(--primary); font-weight:700;">${r.buyerPhone}</span></td>
+          <td>${r.note}</td>
+          <td><span style="background:#f3f4f6; color:#1f2937; padding:0.25rem 0.5rem; border-radius:4px; font-size:0.82rem; font-weight:600;">${r.sellerInfo}</span></td>
+          <td><span class="status-pill">${r.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // Initialize
+    toggleRoomsField();
+    renderProperties();
+  const API_BASE = "http://localhost:4000";
+
+async function fetchBackendProperties() {
+  try {
+    const res = await fetch(`${API_BASE}/api/properties`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data) && data.length) {
+      window.AKAR_BACKEND_PROPERTIES = data;
+    }
+  } catch (err) {
+    console.warn("Fallback to local properties:", err);
+  }
+}
+
+async function submitLeadToBackend(payload) {
+  const res = await fetch(`${API_BASE}/api/requests`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  return res.ok;
+}
+
+fetchBackendProperties();
+  </script>
+</body>
+</html>
