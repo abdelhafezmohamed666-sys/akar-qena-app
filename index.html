@@ -35,7 +35,6 @@
       line-height: 1.6;
     }
 
-    /* Navbar */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -122,15 +121,6 @@
       color: #fff;
     }
 
-    .badge-count {
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.75rem;
-      padding: 0.1rem 0.45rem;
-      border-radius: 999px;
-    }
-
-    /* Hero Section */
     .hero {
       background: linear-gradient(135deg, var(--primary) 0%, #1d6f51 100%);
       color: #fff;
@@ -143,14 +133,27 @@
       margin: 0 auto;
     }
 
+    .hero-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
     .hero-pill {
       display: inline-block;
       background: rgba(255, 255, 255, 0.15);
       padding: 0.35rem 1rem;
       border-radius: 999px;
       font-size: 0.85rem;
-      margin-bottom: 1rem;
       border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .hero-pill.commission {
+      background: rgba(217, 119, 6, 0.28);
+      border-color: rgba(255, 255, 255, 0.45);
+      font-weight: 700;
     }
 
     .hero h2 {
@@ -166,7 +169,6 @@
       margin-bottom: 1.75rem;
     }
 
-    /* Search & Filter Bar */
     .filter-box {
       background: var(--surface);
       padding: 1.25rem;
@@ -214,7 +216,6 @@
       border-color: var(--primary);
     }
 
-    /* Main Container */
     .container {
       max-width: 1200px;
       margin: 0 auto;
@@ -236,7 +237,6 @@
       color: var(--primary);
     }
 
-    /* Properties Grid */
     .properties-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
@@ -331,6 +331,16 @@
       font-weight: 700;
     }
 
+    .badge-commission {
+      background: #fffbeb;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
     .card-price {
       font-size: 1.3rem;
       font-weight: 800;
@@ -398,7 +408,6 @@
       background: var(--primary-hover);
     }
 
-    /* Views Management */
     .view-section {
       display: none;
     }
@@ -407,7 +416,6 @@
       display: block;
     }
 
-    /* Add Property Form & Admin Panel */
     .panel-box {
       background: var(--surface);
       border-radius: var(--radius);
@@ -416,10 +424,6 @@
       box-shadow: var(--shadow);
       max-width: 750px;
       margin: 2rem auto;
-    }
-
-    .panel-box.wide {
-      max-width: 1100px;
     }
 
     .form-grid {
@@ -454,67 +458,6 @@
       font-weight: 700;
     }
 
-    /* Admin Stats & Table */
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.75rem;
-    }
-
-    .stat-card {
-      background: var(--primary-light);
-      border: 1px solid #cce3d8;
-      padding: 1.2rem;
-      border-radius: 10px;
-      text-align: center;
-    }
-
-    .stat-card h4 {
-      font-size: 1.8rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .stat-card p {
-      font-size: 0.9rem;
-      color: var(--text-main);
-      font-weight: 600;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 0.5rem;
-      font-size: 0.92rem;
-    }
-
-    th, td {
-      padding: 0.85rem;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-    }
-
-    th {
-      background: #f9fafb;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .status-pill {
-      background: #fef3c7;
-      color: #92400e;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -611,7 +554,6 @@
 </head>
 <body>
 
-  <!-- Header -->
   <header>
     <div class="nav-container">
       <div class="brand" onclick="switchView('browse')">
@@ -625,24 +567,22 @@
       <nav class="nav-tabs">
         <button class="nav-btn active" id="tab-browse" onclick="switchView('browse')">تصفح العقارات</button>
         <button class="nav-btn" id="tab-add" onclick="switchView('add')">+ أضف قطعة / عقار</button>
-        <button class="nav-btn" id="tab-admin" onclick="switchView('admin')">
-          لوحة الإدارة <span class="badge-count" id="req-badge">1</span>
-        </button>
       </nav>
     </div>
   </header>
 
-  <!-- VIEW 1: BROWSE PROPERTIES -->
   <section id="view-browse" class="view-section active">
     <div class="hero">
       <div class="hero-content">
-        <span class="hero-pill">🛡️ أمان وثقة للطرفين — جميع معلومات الاتصال محمية عبر إدارة المنصة</span>
+        <div class="hero-badges">
+          <span class="hero-pill">🛡️ أمان وثقة للطرفين — جميع معلومات الاتصال محمية عبر إدارة المنصة</span>
+          <span class="hero-pill commission">💰 عمولة المنصة 1% فقط عند إتمام الصفقة</span>
+        </div>
         <h2>أول منصة موثوقة لبيع وشراء العقارات في محافظة قنا</h2>
         <p>امتلك عقارك أو قطعتك في قنا في المكان اللي يناسبك وبالسعر المناسب، مع مراجعة كاملة وحماية للخصوصية للطرفين.</p>
       </div>
     </div>
 
-    <!-- Filters -->
     <div class="filter-box">
       <div class="input-group">
         <input type="text" id="filter-search" placeholder="ابحث في قنا (مثال: قنا الجديدة، نجع حمادي، قوص، دشنا، رقم القطعة)..." oninput="renderProperties()" />
@@ -681,16 +621,20 @@
     </div>
   </section>
 
-  <!-- VIEW 2: ADD PROPERTY (SELLER SIMULATION) -->
   <section id="view-add" class="view-section">
     <div class="container">
       <div class="panel-box">
         <h3 style="color: var(--primary); font-size: 1.4rem;">إضافة قطعة أو عقار جديد — محافظة قنا</h3>
         <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 0.3rem;">
-          جميع معلومات الاتصال محمية والخصوصية محمية ولا تظهر لأي مشترٍ.
+          جميع معلومات الاتصال محمية والخصوصية محمية ولا تظهر لأي مشترٍ. عمولة المنصة 1% فقط عند إتمام الصفقة.
         </p>
 
         <form id="add-property-form" class="form-grid" onsubmit="handleAddProperty(event)">
+          <div class="form-group full">
+            <label>مفتاح الإدارة (ADMIN_KEY للنشر على السيرفر)</label>
+            <input type="password" id="p-admin-key" class="form-control" placeholder="أدخل مفتاح الإدارة" required />
+          </div>
+
           <div class="form-group full">
             <label>عنوان الإعلان</label>
             <input type="text" id="p-title" class="form-control" placeholder="مثال: قطعة أرض مميزة بحدود واضحة في قنا الجديدة" required />
@@ -768,58 +712,13 @@
           </div>
 
           <div class="form-group full">
-            <button type="submit" class="btn-primary">نشر في النسخة التجريبية</button>
+            <button type="submit" class="btn-primary">نشر وحفظ العقار في السيرفر</button>
           </div>
         </form>
       </div>
     </div>
   </section>
 
-  <!-- VIEW 3: ADMIN PANEL (MEDIATION DASHBOARD) -->
-  <section id="view-admin" class="view-section">
-    <div class="container">
-      <div class="panel-box wide">
-        <div class="section-header">
-          <div>
-            <h3>لوحة تحكم الإدارة — طلبات التواصل والوساطة (محافظة قنا)</h3>
-            <p style="font-size: 0.9rem; color: var(--text-muted);">هنا تظهر طلبات المشترين مع بيانات البائع للتنسيق بين الطرفين عبر الإدارة.</p>
-          </div>
-        </div>
-
-        <div class="stats-row">
-          <div class="stat-card">
-            <h4 id="stat-props">0</h4>
-            <p>إجمالي العقارات والقطع في قنا</p>
-          </div>
-          <div class="stat-card">
-            <h4 id="stat-reqs">0</h4>
-            <p>طلبات التواصل عبر الإدارة</p>
-          </div>
-          <div class="stat-card">
-            <h4>100%</h4>
-            <p>الخصوصية محمية</p>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>العقار / رقم القطعة</th>
-                <th>بيانات المشتري</th>
-                <th>ملاحظة المشتري</th>
-                <th>بيانات البائع (للتنسيق الإداري)</th>
-                <th>الحالة</th>
-              </tr>
-            </thead>
-            <tbody id="admin-requests-table"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROPERTY DETAILS & MEDIATED CONTACT MODAL -->
   <div class="modal-backdrop" id="property-modal" onclick="closeModalOnBackdrop(event)">
     <div class="modal">
       <button class="modal-close" onclick="closeModal()">×</button>
@@ -827,6 +726,7 @@
 
       <div class="modal-trust-bar">
         <span id="m-source" class="badge-source"></span>
+        <span class="badge-commission">عمولة 1%</span>
         <span class="badge-verified">✓ تمت المراجعة</span>
       </div>
 
@@ -872,90 +772,12 @@
   <div class="toast" id="toast"></div>
 
   <footer>
-    نسخة تجريبية أولية (MVP) — منصة <strong>عقار | AKAR</strong> (محافظة قنا) © 2026
+    منصة <strong>عقار | AKAR</strong> (محافظة قنا) — عمولة المنصة 1% فقط © 2026
   </footer>
 
   <script>
-    // Initial Sample Properties in Qena Governorate
-    let properties = [
-      {
-        id: 101,
-        title: "قطعة أرض سكنية مميزة بحدود واضحة",
-        type: "أرض",
-        purpose: "للبيع",
-        source: "مالك مباشر",
-        plotNumber: "قطعة 24 - الحي السكني",
-        price: 1950000,
-        area: 300,
-        rooms: 0,
-        location: "محافظة قنا - قنا الجديدة",
-        desc: "قطعة مستوية بالكامل بحدود واضحة ومراجعة، موقع ممتاز قريب من الخدمات والمحاور الرئيسية.",
-        image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
-        sellerName: "أ. محمود عبد الرحيم",
-        sellerPhone: "01001234567"
-      },
-      {
-        id: 102,
-        title: "شقة تشطيب لوكس قريبة من الخدمات",
-        type: "شقة",
-        purpose: "للبيع",
-        source: "وسيط معتمد",
-        plotNumber: "قطعة 112 - عمارة 7",
-        price: 1450000,
-        area: 145,
-        rooms: 3,
-        location: "محافظة قنا - نجع حمادي",
-        desc: "شقة مشطبة وجاهزة للسكن، تهوية جيدة وإطلالة مفتوحة، قريبة من المواصلات والخدمات.",
-        image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
-        sellerName: "م. حسن علي منصور",
-        sellerPhone: "01023456789"
-      },
-      {
-        id: 103,
-        title: "فيلا بحديقة خاصة في موقع هادئ",
-        type: "فيلا",
-        purpose: "للبيع",
-        source: "مالك مباشر",
-        plotNumber: "قطعة 8 - منطقة الفيلات",
-        price: 5200000,
-        area: 380,
-        rooms: 4,
-        location: "محافظة قنا - قنا الجديدة",
-        desc: "فيلا مستقلة بحديقة خاصة، تصميم عملي، تصلح للسكن العائلي الفاخر.",
-        image: "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=800&q=80",
-        sellerName: "د. سامح عبد الله",
-        sellerPhone: "01119876543"
-      },
-      {
-        id: 104,
-        title: "مقر تجاري / إداري على شارع رئيسي",
-        type: "تجاري",
-        purpose: "للإيجار",
-        source: "وسيط معتمد",
-        plotNumber: "قطعة 55 - شارع رئيسي",
-        price: 18000,
-        area: 110,
-        rooms: 3,
-        location: "محافظة قنا - مدينة قوص",
-        desc: "موقع حيوي مناسب لنشاط تجاري أو مكتب إداري أو عيادة، واجهة واضحة.",
-        image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
-        sellerName: "أ. عادل إبراهيم",
-        sellerPhone: "01223344556"
-      }
-    ];
-
-    // Initial Sample Mediation Request
-    let contactRequests = [
-      {
-        propTitle: "قطعة أرض سكنية مميزة بحدود واضحة",
-        plotNumber: "قطعة 24 - الحي السكني",
-        buyerName: "كريم عادل",
-        buyerPhone: "01099887766",
-        note: "أرغب في معرفة تفاصيل المعاينة للقطعة في قنا الجديدة.",
-        sellerInfo: "أ. محمود عبد الرحيم — 01001234567",
-        status: "جديد - بانتظار الإدارة"
-      }
-    ];
+    const API_BASE = "https://akar-qena-app-production.up.railway.app/api";
+    let properties = [];
 
     function toggleRoomsField() {
       const type = document.getElementById('p-type').value;
@@ -972,8 +794,8 @@
     }
 
     function formatPrice(num, purpose) {
-      const formatted = Number(num).toLocaleString('ar-EG');
-      return purpose === 'للإيجار' ? `${formatted} ج.م / شهرياً` : `${formatted} ج.م`;
+      const formatted = Number(num || 0).toLocaleString('ar-EG');
+      return String(purpose).includes('إيجار') ? `${formatted} ج.م / شهرياً` : `${formatted} ج.م`;
     }
 
     function showToast(msg) {
@@ -990,8 +812,34 @@
       document.getElementById(`view-${viewName}`).classList.add('active');
       document.getElementById(`tab-${viewName}`).classList.add('active');
 
-      if (viewName === 'admin') renderAdmin();
       if (viewName === 'add') toggleRoomsField();
+    }
+
+    async function loadProperties() {
+      try {
+        const res = await fetch(`${API_BASE}/properties`);
+        if (!res.ok) throw new Error("فشل جلب العقارات");
+        const data = await res.json();
+        properties = (Array.isArray(data) ? data : (data.properties || [])).map(item => ({
+          id: item.id,
+          title: item.title || "",
+          type: item.type || "أرض",
+          purpose: item.purpose === "بيع" ? "للبيع" : (item.purpose || "للبيع"),
+          source: item.source || "مالك مباشر",
+          plotNumber: item.plot || item.plotNumber || "",
+          price: Number(item.price || 0),
+          area: Number(item.area || 0),
+          rooms: item.rooms ?? 0,
+          location: item.location ? (item.location.includes("قنا") ? item.location : `محافظة قنا - ${item.location}`) : "محافظة قنا",
+          desc: item.desc || "",
+          image: item.image || "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80"
+        }));
+        renderProperties();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('properties-grid').innerHTML =
+          `<p style="grid-column:1/-1; text-align:center; padding:2rem; color:#b91c1c;">تعذر الاتصال بالسيرفر حالياً، حاول مرة أخرى.</p>`;
+      }
     }
 
     function renderProperties() {
@@ -1033,6 +881,7 @@
             <div class="card-body">
               <div class="trust-strip">
                 <span class="badge-source">${p.source}</span>
+                <span class="badge-commission">عمولة 1%</span>
                 <span class="badge-verified">✓ تمت المراجعة</span>
               </div>
               <div class="card-price">${formatPrice(p.price, p.purpose)}</div>
@@ -1052,7 +901,7 @@
     }
 
     function openPropertyModal(id) {
-      const prop = properties.find(p => p.id === id);
+      const prop = properties.find(p => Number(p.id) === Number(id));
       if (!prop) return;
 
       const showRooms = prop.type !== 'أرض' && Number(prop.rooms) > 0;
@@ -1079,78 +928,73 @@
       if (e.target.id === 'property-modal') closeModal();
     }
 
-    function handleContactRequest(e) {
+    async function handleAddProperty(e) {
       e.preventDefault();
-      const propId = Number(document.getElementById('m-prop-id').value);
-      const prop = properties.find(p => p.id === propId);
-
-      const buyerName = document.getElementById('b-name').value.trim();
-      const buyerPhone = document.getElementById('b-phone').value.trim();
-      const note = document.getElementById('b-note').value.trim();
-
-      contactRequests.unshift({
-        propTitle: prop.title,
-        plotNumber: prop.plotNumber,
-        buyerName,
-        buyerPhone,
-        note,
-        sellerInfo: `${prop.sellerName} — ${prop.sellerPhone}`,
-        status: "جديد - بانتظار الإدارة"
-      });
-
-      document.getElementById('req-badge').textContent = contactRequests.length;
-      document.getElementById('contact-request-form').reset();
-      closeModal();
-      showToast("✅ تم إرسال طلبك لإدارة المنصة بنجاح!");
-    }
-
-    function handleAddProperty(e) {
-      e.preventDefault();
-      const type = document.getElementById('p-type').value;
-      const subArea = document.getElementById('p-location').value.trim();
-      const fullLocation = subArea.includes("قنا") ? subArea : `محافظة قنا - ${subArea}`;
-      const roomsVal = type === 'أرض' ? 0 : (Number(document.getElementById('p-rooms').value) || 0);
-
-      const newProp = {
-        id: Date.now(),
+      const adminKey = document.getElementById('p-admin-key').value.trim();
+      const purposeUi = document.getElementById('p-purpose').value;
+      const payload = {
         title: document.getElementById('p-title').value.trim(),
-        type,
-        purpose: document.getElementById('p-purpose').value,
+        location: document.getElementById('p-location').value.trim(),
+        plot: document.getElementById('p-plot').value.trim(),
+        type: document.getElementById('p-type').value,
+        purpose: purposeUi === "للإيجار" ? "إيجار" : "بيع",
         source: document.getElementById('p-source').value,
-        plotNumber: document.getElementById('p-plot').value.trim(),
         price: Number(document.getElementById('p-price').value),
         area: Number(document.getElementById('p-area').value),
-        rooms: roomsVal,
-        location: fullLocation,
-        desc: document.getElementById('p-desc').value.trim(),
-        image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80",
+        rooms: Number(document.getElementById('p-rooms').value || 0),
         sellerName: document.getElementById('p-seller-name').value.trim(),
-        sellerPhone: document.getElementById('p-seller-phone').value.trim()
+        sellerPhone: document.getElementById('p-seller-phone').value.trim(),
+        desc: document.getElementById('p-desc').value.trim(),
+        image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80"
       };
 
-      properties.unshift(newProp);
-      document.getElementById('add-property-form').reset();
-      document.getElementById('p-governorate').value = "محافظة قنا";
-      toggleRoomsField();
-      renderProperties();
-      switchView('browse');
-      showToast("✅ تم إضافة العقار/القطعة وحماية معلومات الاتصال بنجاح!");
+      try {
+        const res = await fetch(`${API_BASE}/properties`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-key": adminKey
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.error || "تعذر حفظ العقار — راجع مفتاح الإدارة");
+          return;
+        }
+        showToast("تم حفظ العقار في السيرفر بنجاح!");
+        document.getElementById('add-property-form').reset();
+        await loadProperties();
+        switchView('browse');
+      } catch (err) {
+        console.error(err);
+        showToast("حصل خطأ أثناء الاتصال بالسيرفر.");
+      }
     }
 
-    function renderAdmin() {
-      document.getElementById('stat-props').textContent = properties.length;
-      document.getElementById('stat-reqs').textContent = contactRequests.length;
+    async function handleContactRequest(e) {
+      e.preventDefault();
+      const payload = {
+        propertyId: Number(document.getElementById('m-prop-id').value),
+        buyerName: document.getElementById('b-name').value.trim(),
+        buyerPhone: document.getElementById('b-phone').value.trim(),
+        note: document.getElementById('b-note').value.trim()
+      };
 
-      const tbody = document.getElementById('admin-requests-table');
-      tbody.innerHTML = contactRequests.map(r => `
-        <tr>
-          <td><strong>${r.propTitle}</strong><br><span style="font-size:0.82rem; color:var(--primary);">${r.plotNumber}</span></td>
-          <td>${r.buyerName}<br><span style="color:var(--primary); font-weight:700;">${r.buyerPhone}</span></td>
-          <td>${r.note}</td>
-          <td><span style="background:#f3f4f6; color:#1f2937; padding:0.25rem 0.5rem; border-radius:4px; font-size:0.82rem; font-weight:600;">${r.sellerInfo}</span></td>
-          <td><span class="status-pill">${r.status}</span></td>
-        </tr>
-      `).join('');
+      try {
+        const res = await fetch(`${API_BASE}/requests`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("فشل إرسال الطلب");
+        showToast("تم إرسال طلبك للإدارة بنجاح.");
+        document.getElementById('contact-request-form').reset();
+        closeModal();
+      } catch (err) {
+        console.error(err);
+        showToast("تعذر إرسال الطلب حالياً.");
+      }
     }
 
     // Initialize
