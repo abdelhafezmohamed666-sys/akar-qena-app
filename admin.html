@@ -20,6 +20,7 @@
     .btn-whatsapp { background: #22c55e; color: #052e16; padding: 6px 12px; font-size: 13px; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block; }
     .btn-danger { background: #ef4444; color: #fff; padding: 6px 12px; font-size: 13px; }
     .btn-fill { background: #38bdf8; color: #082f49; padding: 6px 12px; font-size: 13px; }
+    .btn-publish { background: #10b981; color: #052e16; padding: 6px 12px; font-size: 13px; }
     .row { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
     .msg { margin-top: 12px; font-size: 14px; color: #34d399; min-height: 20px; }
     .list { margin-top: 14px; display: grid; gap: 10px; }
@@ -109,6 +110,7 @@
 
     let adminImages = [];
     let isUploadingAdminImages = false;
+    let sourceRequestId = null;
 
     keyInput.value = sessionStorage.getItem("akar_admin_key") || "";
     keyInput.addEventListener("input", () => sessionStorage.setItem("akar_admin_key", keyInput.value.trim()));
@@ -303,6 +305,7 @@
             </div>
             <div class="actions">
               ${waPhone ? `<a class="btn-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${waPhone}?text=${waText}">واتساب</a>` : ""}
+              ${isAddReq ? `<button class="btn-publish" onclick="publishRequestDirectly(${idx})">نشر مباشر</button>` : ""}
               ${isAddReq ? `<button class="btn-fill" onclick="fillAddForm(${idx})">نقل للفورم</button>` : ""}
               <button class="btn-danger" onclick="deleteRequest('${r.id}')">حذف الطلب</button>
             </div>
@@ -314,6 +317,7 @@
     function fillAddForm(idx) {
       const r = (window.__AKAR_REQUESTS__ || [])[idx];
       if (!r) return;
+      sourceRequestId = r.id || null;
       document.getElementById("type").value = r.propertyType || "أرض";
       document.getElementById("purpose").value = r.purpose || "للبيع";
       document.getElementById("title").value = r.title || "";
@@ -337,6 +341,56 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    async function publishRequestDirectly(idx) {
+      const r = (window.__AKAR_REQUESTS__ || [])[idx];
+      if (!r) return;
+
+      setMsg("جاري النشر المباشر وحذف الطلب...");
+      const reqImgs = Array.isArray(r.images) && r.images.length
+        ? r.images.map(optimizeCloudinaryUrl)
+        : (r.image ? [optimizeCloudinaryUrl(r.image)] : []);
+
+      const payload = {
+        type: r.propertyType || "أرض",
+        purpose: r.purpose || "للبيع",
+        title: r.title || "",
+        location: r.location || "",
+        price: Number(r.price || 0),
+        area: Number(r.area || 0),
+        rooms: Number(r.rooms || 0),
+        plotNumber: r.plot || "",
+        sellerName: r.sellerName || "",
+        sellerPhone: r.sellerPhone || "",
+        source: r.source || "مالك مباشر",
+        image: reqImgs[0] || "",
+        images: reqImgs.slice(0, MAX_IMAGES),
+        desc: r.note || ""
+      };
+
+      const addRes = await fetch(`${API_BASE}/api/properties`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(payload)
+      });
+
+      if (!addRes.ok) {
+        setMsg(`فشل النشر المباشر (${addRes.status}) — تأكد من ADMIN_KEY`, true);
+        return;
+      }
+
+      if (r.id) {
+        await fetch(`${API_BASE}/api/admin/requests/${r.id}`, {
+          method: "DELETE",
+          headers: authHeaders()
+        });
+      }
+
+      if (sourceRequestId === r.id) sourceRequestId = null;
+      setMsg("تم نشر العقار وحذف الطلب من الوارد تلقائياً.");
+      loadProps();
+      loadRequests();
+    }
+
     async function deleteRequest(id) {
       if (!id) return;
       const res = await fetch(`${API_BASE}/api/admin/requests/${id}`, {
@@ -347,6 +401,7 @@
         setMsg(`فشل حذف الطلب (${res.status}) — تأكد من ADMIN_KEY`, true);
         return;
       }
+      if (sourceRequestId === id) sourceRequestId = null;
       setMsg("تم حذف الطلب.");
       loadRequests();
     }
@@ -386,11 +441,21 @@
         setMsg(`فشل الإضافة (${res.status}) — تأكد من ADMIN_KEY`, true);
         return;
       }
+
+      if (sourceRequestId) {
+        await fetch(`${API_BASE}/api/admin/requests/${sourceRequestId}`, {
+          method: "DELETE",
+          headers: authHeaders()
+        });
+        sourceRequestId = null;
+      }
+
       e.target.reset();
       adminImages = [];
       renderAdminPreviews();
-      setMsg("تمت إضافة العقار بنجاح.");
+      setMsg("تمت إضافة العقار بنجاح وحذف الطلب المرتبط.");
       loadProps();
+      loadRequests();
     });
 
     async function deleteProp(id) {
