@@ -125,19 +125,43 @@ app.delete("/api/properties/:id", (req, res) => {
 
 app.post("/api/requests", (req, res) => {
   const db = loadDB();
+  const isAddPropertyRequest = req.body.type === "new_property_request";
   const prop = db.properties.find(p => Number(p.id) === Number(req.body.propertyId));
-  const record = {
-    id: Date.now(),
-    propertyId: req.body.propertyId,
-    propTitle: prop ? prop.title : "عقار غير محدد",
-    plotNumber: prop ? prop.plot : "",
-    sellerInfo: prop ? `${prop.sellerName || ""} — ${prop.sellerPhone || ""}` : "",
-    buyerName: req.body.buyerName,
-    buyerPhone: req.body.buyerPhone,
-    note: req.body.note || "",
-    status: "جديد - بانتظار الإدارة",
-    createdAt: new Date().toISOString()
-  };
+
+  const record = isAddPropertyRequest
+    ? {
+        id: Date.now(),
+        type: "new_property_request",
+        title: req.body.title || "",
+        location: req.body.location || "",
+        plot: req.body.plot || "",
+        propertyType: req.body.propertyType || "أرض",
+        purpose: req.body.purpose || "للبيع",
+        source: req.body.source || "مالك مباشر",
+        price: Number(req.body.price || 0),
+        area: Number(req.body.area || 0),
+        rooms: Number(req.body.rooms || 0),
+        sellerName: req.body.sellerName || "",
+        sellerPhone: req.body.sellerPhone || "",
+        note: req.body.note || "",
+        status: "جديد - بانتظار المراجعة",
+        createdAt: new Date().toISOString()
+      }
+    : {
+        id: Date.now(),
+        type: "contact_request",
+        propertyId: req.body.propertyId,
+        propTitle: prop ? prop.title : "عقار غير محدد",
+        plotNumber: prop ? prop.plot : "",
+        sellerInfo: prop ? `${prop.sellerName || ""} — ${prop.sellerPhone || ""}` : "",
+        buyerName: req.body.buyerName,
+        buyerPhone: req.body.buyerPhone,
+        note: req.body.note || "",
+        status: "جديد - بانتظار الإدارة",
+        createdAt: new Date().toISOString()
+      };
+
+  db.contactRequests = db.contactRequests || [];
   db.contactRequests.unshift(record);
   saveDB(db);
   res.status(201).json({ ok: true, id: record.id });
@@ -154,7 +178,7 @@ app.get("/api/admin/overview", (req, res) => {
     commissionRatePercent: 1,
     totalCommission,
     properties: db.properties,
-    contactRequests: db.contactRequests
+    contactRequests: db.contactRequests || []
   });
 });
 
@@ -164,7 +188,25 @@ app.get("/api/admin/requests", (req, res) => {
   }
 
   const db = loadDB();
-  res.json({ requests: db.contactRequests });
+  res.json({ requests: db.contactRequests || [] });
+});
+
+app.delete("/api/admin/requests/:id", (req, res) => {
+  if (!isAuthorizedAdmin(req)) {
+    return res.status(401).json({ error: "غير مصرح بالحذف" });
+  }
+
+  const id = Number(req.params.id);
+  const db = loadDB();
+  const list = db.contactRequests || [];
+  const before = list.length;
+  db.contactRequests = list.filter(r => Number(r.id) !== id);
+  saveDB(db);
+
+  if (db.contactRequests.length === before) {
+    return res.status(404).json({ error: "الطلب غير موجود" });
+  }
+  res.json({ ok: true, deletedId: id });
 });
 
 app.post("/api/admin/login", (req, res) => {

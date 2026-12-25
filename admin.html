@@ -6,52 +6,74 @@
   <title>إدارة عقار | AKAR</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
-    .box { max-width: 760px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 14px; border: 1px solid #334155; }
+    .box { max-width: 820px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 14px; border: 1px solid #334155; }
     h1 { margin: 0 0 8px; font-size: 22px; }
+    h2 { margin: 28px 0 12px; font-size: 18px; color: #34d399; }
     p.sub { margin: 0 0 20px; color: #94a3b8; font-size: 14px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
     textarea { min-height: 80px; grid-column: 1 / -1; }
-    button { padding: 11px 18px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    button { padding: 10px 16px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
     .btn-primary { background: #10b981; color: #052e16; }
+    .btn-secondary { background: #334155; color: #f8fafc; }
+    .btn-whatsapp { background: #22c55e; color: #052e16; padding: 6px 12px; font-size: 13px; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block; }
     .btn-danger { background: #ef4444; color: #fff; padding: 6px 12px; font-size: 13px; }
+    .btn-fill { background: #38bdf8; color: #082f49; padding: 6px 12px; font-size: 13px; }
     .row { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
     .msg { margin-top: 12px; font-size: 14px; color: #34d399; min-height: 20px; }
-    .list { margin-top: 24px; display: grid; gap: 10px; }
-    .card { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #0f172a; padding: 14px; border-radius: 10px; border: 1px solid #334155; }
+    .list { margin-top: 14px; display: grid; gap: 10px; }
+    .card { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #0f172a; padding: 14px; border-radius: 10px; border: 1px solid #334155; flex-wrap: wrap; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; background: #1e293b; color: #38bdf8; border: 1px solid #334155; margin-inline-start: 6px; }
   </style>
 </head>
 <body>
   <div class="box">
     <h1>لوحة إدارة عقار | AKAR</h1>
-    <p class="sub">إضافة وحذف العقارات المرتبطة بـ Railway (محمية بمفتاح الإدارة ADMIN_KEY)</p>
+    <p class="sub">إضافة وحذف العقارات ومراجعة الطلبات الواردة من Railway (محمية بمفتاح الإدارة ADMIN_KEY)</p>
 
     <label>مفتاح الإدارة (ADMIN_KEY)</label>
     <input id="adminKey" type="password" placeholder="اكتب ADMIN_KEY هنا" style="margin-top:6px; margin-bottom:16px;" />
 
     <form id="addForm">
       <div class="grid">
-        <input id="type" placeholder="النوع (مثال: شقة، أرض، منزل)" required />
+        <select id="type" required>
+          <option value="أرض">أرض / قطعة</option>
+          <option value="شقة">شقة</option>
+          <option value="فيلا">فيلا</option>
+          <option value="دوبلكس">دوبلكس</option>
+          <option value="تجاري">تجاري</option>
+        </select>
         <select id="purpose">
           <option value="للبيع">للبيع</option>
           <option value="للإيجار">للإيجار</option>
+          <option value="للبيع أو للإيجار">للبيع أو للإيجار</option>
         </select>
+        <input id="title" placeholder="عنوان الإعلان (اختياري)" />
         <input id="location" placeholder="المكان في قنا (مثال: قنا - بندر)" required />
         <input id="price" type="number" placeholder="السعر بالجنيه" required />
         <input id="area" type="number" placeholder="المساحة (م²)" />
         <input id="rooms" type="number" placeholder="عدد الغرف" />
         <input id="plotNumber" placeholder="رقم القطعة (اختياري)" />
+        <input id="sellerName" placeholder="اسم البائع (اختياري)" />
+        <input id="sellerPhone" placeholder="هاتف البائع (اختياري)" />
         <input id="image" placeholder="رابط صورة (اختياري)" />
         <textarea id="desc" placeholder="وصف مختصر للعقار"></textarea>
       </div>
       <div class="row">
         <button class="btn-primary" type="submit">إضافة عقار</button>
-        <button type="button" id="refreshBtn">تحديث القائمة</button>
+        <button class="btn-secondary" type="button" id="refreshBtn">تحديث العقارات</button>
+        <button class="btn-secondary" type="button" id="refreshReqBtn">تحديث الطلبات الواردة</button>
       </div>
     </form>
 
     <div class="msg" id="msg"></div>
+
+    <h2>العقارات المنشورة</h2>
     <div class="list" id="list"></div>
+
+    <h2>الطلبات الواردة (إضافة عقار / تواصل)</h2>
+    <div class="list" id="requestsList"></div>
   </div>
 
   <script>
@@ -59,6 +81,7 @@
     const keyInput = document.getElementById("adminKey");
     const msgEl = document.getElementById("msg");
     const listEl = document.getElementById("list");
+    const reqListEl = document.getElementById("requestsList");
 
     keyInput.value = sessionStorage.getItem("akar_admin_key") || "";
     keyInput.addEventListener("input", () => sessionStorage.setItem("akar_admin_key", keyInput.value.trim()));
@@ -70,6 +93,19 @@
         "x-admin-key": key,
         "Authorization": "Bearer " + key
       };
+    }
+
+    function normalizePhone(phone) {
+      const digits = String(phone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("20")) return digits;
+      if (digits.startsWith("0")) return "20" + digits.slice(1);
+      return "20" + digits;
+    }
+
+    function setMsg(text, isError = false) {
+      msgEl.style.color = isError ? "#f87171" : "#34d399";
+      msgEl.textContent = text;
     }
 
     async function loadProps() {
@@ -87,23 +123,106 @@
             <strong>${p.type || "عقار"} (${p.purpose || ""})</strong> — ${p.location || ""}<br/>
             <span class="sub">السعر: ${p.price || 0} | المساحة: ${p.area || 0} م²</span>
           </div>
-          <button class="btn-danger" onclick="deleteProp('${p._id || p.id || ""}')">حذف</button>
+          <div class="actions">
+            <button class="btn-danger" onclick="deleteProp('${p._id || p.id || ""}')">حذف</button>
+          </div>
         </div>
       `).join("");
     }
 
+    async function loadRequests() {
+      reqListEl.innerHTML = "جاري تحميل الطلبات...";
+      const res = await fetch(`${API_BASE}/api/admin/requests`, { headers: authHeaders() });
+      if (!res.ok) {
+        reqListEl.innerHTML = `<p class='sub'>اكتب ADMIN_KEY الصحيح ثم اضغط "تحديث الطلبات الواردة" (${res.status}).</p>`;
+        return;
+      }
+      const data = await res.json();
+      const items = Array.isArray(data.requests) ? data.requests : [];
+      if (!items.length) {
+        reqListEl.innerHTML = "<p class='sub'>لا توجد طلبات واردة حالياً.</p>";
+        return;
+      }
+
+      window.__AKAR_REQUESTS__ = items;
+
+      reqListEl.innerHTML = items.map((r, idx) => {
+        const isAddReq = r.type === "new_property_request";
+        const phone = isAddReq ? r.sellerPhone : r.buyerPhone;
+        const waPhone = normalizePhone(phone);
+        const waText = encodeURIComponent(
+          isAddReq
+            ? `مرحباً ${r.sellerName || ""}، بخصوص طلب إضافة العقار (${r.title || ""}) على منصة عقار | AKAR.`
+            : `مرحباً ${r.buyerName || ""}، بخصوص طلب التواصل على العقار (${r.propTitle || ""}) على منصة عقار | AKAR.`
+        );
+
+        return `
+          <div class="card">
+            <div>
+              <strong>${isAddReq ? "طلب إضافة عقار" : "طلب تواصل مشتري"}</strong>
+              <span class="badge">${r.status || "جديد"}</span><br/>
+              <span class="sub">
+                ${isAddReq
+                  ? `العنوان: ${r.title || "-"} | النوع: ${r.propertyType || "-"} | الغرض: ${r.purpose || "-"} | المكان: ${r.location || "-"} | السعر: ${r.price || 0} | البائع: ${r.sellerName || "-"} (${r.sellerPhone || "-"})`
+                  : `العقار: ${r.propTitle || "-"} | المشتري: ${r.buyerName || "-"} (${r.buyerPhone || "-"}) | ملاحظة: ${r.note || "-"}`}
+              </span>
+            </div>
+            <div class="actions">
+              ${waPhone ? `<a class="btn-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${waPhone}?text=${waText}">واتساب</a>` : ""}
+              ${isAddReq ? `<button class="btn-fill" onclick="fillAddForm(${idx})">نقل للفورم</button>` : ""}
+              <button class="btn-danger" onclick="deleteRequest('${r.id}')">حذف الطلب</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function fillAddForm(idx) {
+      const r = (window.__AKAR_REQUESTS__ || [])[idx];
+      if (!r) return;
+      document.getElementById("type").value = r.propertyType || "أرض";
+      document.getElementById("purpose").value = r.purpose || "للبيع";
+      document.getElementById("title").value = r.title || "";
+      document.getElementById("location").value = r.location || "";
+      document.getElementById("price").value = r.price || "";
+      document.getElementById("area").value = r.area || "";
+      document.getElementById("rooms").value = r.rooms || 0;
+      document.getElementById("plotNumber").value = r.plot || "";
+      document.getElementById("sellerName").value = r.sellerName || "";
+      document.getElementById("sellerPhone").value = r.sellerPhone || "";
+      document.getElementById("desc").value = r.note || "";
+      setMsg("تم نقل بيانات الطلب إلى الفورم — راجعها واضغط إضافة عقار.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteRequest(id) {
+      if (!id) return;
+      const res = await fetch(`${API_BASE}/api/admin/requests/${id}`, {
+        method: "DELETE",
+        headers: authHeaders()
+      });
+      if (!res.ok) {
+        setMsg(`فشل حذف الطلب (${res.status}) — تأكد من ADMIN_KEY`, true);
+        return;
+      }
+      setMsg("تم حذف الطلب.");
+      loadRequests();
+    }
+
     document.getElementById("addForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      msgEl.style.color = "#34d399";
-      msgEl.textContent = "جاري الإضافة...";
+      setMsg("جاري الإضافة...");
       const payload = {
-        type: document.getElementById("type").value.trim(),
+        type: document.getElementById("type").value,
         purpose: document.getElementById("purpose").value,
+        title: document.getElementById("title").value.trim(),
         location: document.getElementById("location").value.trim(),
         price: Number(document.getElementById("price").value || 0),
         area: Number(document.getElementById("area").value || 0),
         rooms: Number(document.getElementById("rooms").value || 0),
         plotNumber: document.getElementById("plotNumber").value.trim(),
+        sellerName: document.getElementById("sellerName").value.trim(),
+        sellerPhone: document.getElementById("sellerPhone").value.trim(),
         image: document.getElementById("image").value.trim(),
         desc: document.getElementById("desc").value.trim()
       };
@@ -113,12 +232,11 @@
         body: JSON.stringify(payload)
       });
       if (!res.ok) {
-        msgEl.style.color = "#f87171";
-        msgEl.textContent = `فشل الإضافة (${res.status}) — تأكد من ADMIN_KEY`;
+        setMsg(`فشل الإضافة (${res.status}) — تأكد من ADMIN_KEY`, true);
         return;
       }
       e.target.reset();
-      msgEl.textContent = "تمت إضافة العقار بنجاح.";
+      setMsg("تمت إضافة العقار بنجاح.");
       loadProps();
     });
 
@@ -129,16 +247,17 @@
         headers: authHeaders()
       });
       if (!res.ok) {
-        msgEl.style.color = "#f87171";
-        msgEl.textContent = `فشل الحذف (${res.status}) — تأكد من ADMIN_KEY`;
+        setMsg(`فشل الحذف (${res.status}) — تأكد من ADMIN_KEY`, true);
         return;
       }
-      msgEl.textContent = "تم حذف العقار.";
+      setMsg("تم حذف العقار.");
       loadProps();
     }
 
     document.getElementById("refreshBtn").addEventListener("click", loadProps);
+    document.getElementById("refreshReqBtn").addEventListener("click", loadRequests);
     loadProps();
+    if (keyInput.value.trim()) loadRequests();
   </script>
 </body>
 </html>
