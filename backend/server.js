@@ -8,8 +8,12 @@ const app = express();
 const PORT = process.env.PORT || 4000;
 const COMMISSION_RATE = 0.01; // عمولة ثابتة 1% فقط
 const ADMIN_WHATSAPP = "201098485104";
-const DB_PATH = path.join(__dirname, "db.json");
+const DB_DIR = process.env.RAILWAY_VOLUME_MOUNT_PATH || __dirname;
+const DB_PATH = path.join(DB_DIR, "db.json");
 
+if (!fs.existsSync(DB_PATH)) {
+  fs.writeFileSync(DB_PATH, JSON.stringify({ properties: [], contactRequests: [] }, null, 2));
+}
 app.use(cors());
 app.use(express.json());
 
