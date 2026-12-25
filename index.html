@@ -775,6 +775,7 @@
 
   <script>
     const API_BASE = "https://akar-qena-app-production.up.railway.app/api";
+    const ADMIN_WHATSAPP = "201098485104";
     let properties = [];
 
     function toggleRoomsField() {
@@ -952,6 +953,20 @@
         note: document.getElementById('p-desc').value.trim()
       };
 
+      const waMsg = [
+        "السلام عليكم، أرسلت طلب إضافة عقار جديد على منصة عقار | AKAR:",
+        `• العنوان: ${payload.title}`,
+        `• النوع: ${payload.propertyType} (${payload.purpose})`,
+        `• المكان: ${payload.location}`,
+        `• رقم القطعة: ${payload.plot}`,
+        `• المساحة: ${payload.area} م²`,
+        `• السعر: ${payload.price.toLocaleString('ar-EG')} ج.م`,
+        `• صفة العارض: ${payload.source}`,
+        `• اسم البائع: ${payload.sellerName}`,
+        `• هاتف البائع: ${payload.sellerPhone}`,
+        `• التفاصيل: ${payload.note}`
+      ].join("\n");
+
       try {
         const res = await fetch(`${API_BASE}/requests`, {
           method: "POST",
@@ -959,7 +974,9 @@
           body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error("فشل إرسال الطلب");
-        showToast("تم إرسال بيانات عقارك للإدارة للمراجعة والنشر بنجاح!");
+
+        showToast("تم حفظ طلبك! جاري فتح واتساب لإبلاغ الإدارة...");
+        window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(waMsg)}`, "_blank");
         document.getElementById('add-property-form').reset();
         switchView('browse');
       } catch (err) {
@@ -970,12 +987,24 @@
 
     async function handleContactRequest(e) {
       e.preventDefault();
+      const propId = Number(document.getElementById('m-prop-id').value);
+      const prop = properties.find(p => Number(p.id) === propId);
+
       const payload = {
-        propertyId: Number(document.getElementById('m-prop-id').value),
+        propertyId: propId,
         buyerName: document.getElementById('b-name').value.trim(),
         buyerPhone: document.getElementById('b-phone').value.trim(),
         note: document.getElementById('b-note').value.trim()
       };
+
+      const waMsg = [
+        "السلام عليكم، أنا مهتم بعقار على منصة عقار | AKAR:",
+        `• العقار: ${prop ? prop.title : "غير محدد"}`,
+        `• رقم القطعة: ${prop ? prop.plotNumber : "-"}`,
+        `• اسم المشتري: ${payload.buyerName}`,
+        `• رقم الهاتف: ${payload.buyerPhone}`,
+        `• ملاحظة: ${payload.note}`
+      ].join("\n");
 
       try {
         const res = await fetch(`${API_BASE}/requests`, {
@@ -984,7 +1013,9 @@
           body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error("فشل إرسال الطلب");
-        showToast("تم إرسال طلبك للإدارة بنجاح.");
+
+        showToast("تم إرسال طلبك! جاري فتح واتساب للتواصل مع الإدارة...");
+        window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(waMsg)}`, "_blank");
         document.getElementById('contact-request-form').reset();
         closeModal();
       } catch (err) {
