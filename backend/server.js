@@ -8,6 +8,7 @@ const app = express();
 const PORT = process.env.PORT || 4000;
 const COMMISSION_RATE = 0.01; // عمولة ثابتة 1% فقط
 const ADMIN_WHATSAPP = "201098485104";
+const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80";
 const DB_DIR = process.env.RAILWAY_VOLUME_MOUNT_PATH || __dirname;
 const DB_PATH = path.join(DB_DIR, "db.json");
 
@@ -15,7 +16,7 @@ if (!fs.existsSync(DB_PATH)) {
   fs.writeFileSync(DB_PATH, JSON.stringify({ properties: [], contactRequests: [] }, null, 2));
 }
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
 
 function getExpectedAdminKey() {
   return process.env.ADMIN_KEY || "akar-qena-admin";
@@ -24,6 +25,22 @@ function getExpectedAdminKey() {
 function isAuthorizedAdmin(req) {
   const adminKey = req.headers["x-admin-key"] || req.body?.adminKey;
   return Boolean(adminKey && adminKey === getExpectedAdminKey());
+}
+
+function normalizeImages(inputImages, fallbackImage) {
+  const list = Array.isArray(inputImages) ? inputImages : [];
+  const cleaned = list
+    .map(url => (typeof url === "string" ? url.trim() : ""))
+    .filter(url => url.startsWith("http://") || url.startsWith("https://"))
+    .slice(0, 6);
+
+  if (cleaned.length > 0) return cleaned;
+
+  const single = typeof fallbackImage === "string" ? fallbackImage.trim() : "";
+  if (single.startsWith("http://") || single.startsWith("https://")) {
+    return [single];
+  }
+  return [];
 }
 
 function loadDB() {
@@ -45,7 +62,8 @@ function loadDB() {
           commissionAmount: Math.round(780000 * COMMISSION_RATE),
           sellerName: "الحاج محمود عبد الرحيم",
           sellerPhone: "01012345678",
-          image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
+          image: FALLBACK_IMAGE,
+          images: [FALLBACK_IMAGE],
           source: "مالك مباشر",
           desc: "قطعة مستوية بالكامل بحدود واضحة ومراجعة في قنا الجديدة."
         }
@@ -64,11 +82,16 @@ function saveDB(data) {
 
 app.get("/api/properties", (req, res) => {
   const db = loadDB();
-  const safeList = db.properties.map(({ sellerName, sellerPhone, ...publicProp }) => ({
-    ...publicProp,
-    sellerMasked: true,
-    adminWhatsapp: ADMIN_WHATSAPP
-  }));
+  const safeList = db.properties.map(({ sellerName, sellerPhone, ...publicProp }) => {
+    const images = normalizeImages(publicProp.images, publicProp.image);
+    return {
+      ...publicProp,
+      image: images[0] || FALLBACK_IMAGE,
+      images: images.length ? images : [FALLBACK_IMAGE],
+      sellerMasked: true,
+      adminWhatsapp: ADMIN_WHATSAPP
+    };
+  });
   res.json(safeList);
 });
 
@@ -80,6 +103,9 @@ app.post("/api/properties", (req, res) => {
   const db = loadDB();
   const price = Number(req.body.price || 0);
   const type = req.body.type || "أرض";
+  const images = normalizeImages(req.body.images, req.body.image);
+  const primaryImage = images[0] || FALLBACK_IMAGE;
+
   const newProp = {
     id: Date.now(),
     type,
@@ -97,7 +123,8 @@ app.post("/api/properties", (req, res) => {
     sellerPhone: req.body.sellerPhone || "",
     source: req.body.source || "مالك مباشر",
     desc: req.body.desc || "",
-    image: req.body.image || "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80"
+    image: primaryImage,
+    images: images.length ? images : [primaryImage]
   };
 
   db.properties.unshift(newProp);
@@ -131,6 +158,7 @@ app.post("/api/requests", (req, res) => {
   const db = loadDB();
   const isAddPropertyRequest = req.body.type === "new_property_request";
   const prop = db.properties.find(p => Number(p.id) === Number(req.body.propertyId));
+  const images = normalizeImages(req.body.images, req.body.image);
 
   const record = isAddPropertyRequest
     ? {
@@ -147,6 +175,8 @@ app.post("/api/requests", (req, res) => {
         rooms: Number(req.body.rooms || 0),
         sellerName: req.body.sellerName || "",
         sellerPhone: req.body.sellerPhone || "",
+        image: images[0] || "",
+        images,
         note: req.body.note || "",
         status: "جديد - بانتظار المراجعة",
         createdAt: new Date().toISOString()

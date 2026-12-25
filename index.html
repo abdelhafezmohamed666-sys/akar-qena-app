@@ -404,8 +404,13 @@
       margin-top: auto;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .view-section {
@@ -458,6 +463,58 @@
       font-weight: 700;
     }
 
+    .upload-box {
+      border: 1.5px dashed #9ca3af;
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 0.9rem;
+    }
+
+    .upload-status {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 0.5rem;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+
+    .preview-item {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      height: 85px;
+      background: #e5e7eb;
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-remove {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(185, 28, 28, 0.9);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -502,7 +559,28 @@
       height: 240px;
       object-fit: cover;
       border-radius: 8px;
+      margin-bottom: 0.65rem;
+    }
+
+    .modal-thumbs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
       margin-bottom: 0.85rem;
+    }
+
+    .modal-thumbs img {
+      width: 72px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-thumbs img.active {
+      border-color: var(--primary);
     }
 
     .modal-trust-bar {
@@ -627,7 +705,7 @@
       <div class="panel-box">
         <h3 style="color: var(--primary); font-size: 1.4rem;">إرسال طلب إضافة قطعة أو عقار — محافظة قنا</h3>
         <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 0.3rem;">
-          أرسل بيانات عقارك وسيتم مراجعته ونشره عبر إدارة المنصة. جميع معلومات الاتصال محمية ولا تظهر لأي مشترٍ. عمولة المنصة 1% فقط عند إتمام الصفقة.
+          أرسل بيانات عقارك وصوره وسيتم مراجعته ونشره عبر إدارة المنصة. جميع معلومات الاتصال محمية ولا تظهر لأي مشترٍ. عمولة المنصة 1% فقط عند إتمام الصفقة.
         </p>
 
         <form id="add-property-form" class="form-grid" onsubmit="handleAddProperty(event)">
@@ -705,12 +783,28 @@
           </div>
 
           <div class="form-group full">
+            <label>صور العقار أو القطعة (اختياري — حتى 6 صور، تُرفع تلقائياً بسرعة)</label>
+            <div class="upload-box">
+              <input
+                type="file"
+                id="p-images"
+                class="form-control"
+                accept="image/*"
+                multiple
+                onchange="handleImageSelection(event)"
+              />
+              <div class="upload-status" id="upload-status">لم يتم اختيار صور بعد.</div>
+              <div class="preview-grid" id="preview-grid"></div>
+            </div>
+          </div>
+
+          <div class="form-group full">
             <label>وصف تفصيلي للقطعة أو العقار</label>
             <textarea id="p-desc" class="form-control" rows="3" placeholder="اكتب تفاصيل الموقع، الحدود، المميزات..." required></textarea>
           </div>
 
           <div class="form-group full">
-            <button type="submit" class="btn-primary">إرسال طلب إضافة العقار للإدارة</button>
+            <button type="submit" id="submit-property-btn" class="btn-primary">إرسال طلب إضافة العقار للإدارة</button>
           </div>
         </form>
       </div>
@@ -721,6 +815,7 @@
     <div class="modal">
       <button class="modal-close" onclick="closeModal()">×</button>
       <img id="m-img" class="modal-img" src="" alt="صورة العقار" />
+      <div class="modal-thumbs" id="m-thumbs"></div>
 
       <div class="modal-trust-bar">
         <span id="m-source" class="badge-source"></span>
@@ -776,7 +871,16 @@
   <script>
     const API_BASE = "https://akar-qena-app-production.up.railway.app/api";
     const ADMIN_WHATSAPP = "201098485104";
+
+    const CLOUDINARY_CLOUD_NAME = "dlnsyixx";
+    const CLOUDINARY_UPLOAD_PRESET = "akar_qena_imgs";
+    const MAX_IMAGES = 6;
+    const MAX_FILE_SIZE_MB = 10;
+    const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80";
+
     let properties = [];
+    let uploadedImages = [];
+    let isUploadingImages = false;
 
     function toggleRoomsField() {
       const type = document.getElementById('p-type').value;
@@ -814,21 +918,120 @@
       if (viewName === 'add') toggleRoomsField();
     }
 
+    function optimizeCloudinaryUrl(url) {
+      if (!url || typeof url !== "string") return FALLBACK_IMAGE;
+      if (url.includes("res.cloudinary.com") && url.includes("/upload/") && !url.includes("/upload/f_auto,q_auto/")) {
+        return url.replace("/upload/", "/upload/f_auto,q_auto/");
+      }
+      return url;
+    }
+
+    async function uploadSingleToCloudinary(file) {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      formData.append("folder", "akar-qena/requests");
+
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+        { method: "POST", body: formData }
+      );
+
+      if (!res.ok) {
+        throw new Error("فشل رفع الصورة إلى Cloudinary");
+      }
+
+      const data = await res.json();
+      return optimizeCloudinaryUrl(data.secure_url);
+    }
+
+    function renderUploadPreviews() {
+      const grid = document.getElementById('preview-grid');
+      const statusEl = document.getElementById('upload-status');
+
+      if (isUploadingImages) {
+        statusEl.textContent = "⏳ جاري رفع الصور وضغطها تلقائياً...";
+      } else if (uploadedImages.length > 0) {
+        statusEl.textContent = `✅ تم رفع ${uploadedImages.length} من ${MAX_IMAGES} صور بنجاح.`;
+      } else {
+        statusEl.textContent = "لم يتم اختيار صور بعد.";
+      }
+
+      grid.innerHTML = uploadedImages.map((url, idx) => `
+        <div class="preview-item">
+          <img src="${url}" alt="صورة ${idx + 1}" />
+          <button type="button" class="preview-remove" title="حذف الصورة" onclick="removeUploadedImage(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeUploadedImage(index) {
+      uploadedImages.splice(index, 1);
+      renderUploadPreviews();
+    }
+
+    async function handleImageSelection(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = "";
+      if (!files.length) return;
+
+      const remainingSlots = MAX_IMAGES - uploadedImages.length;
+      if (remainingSlots <= 0) {
+        showToast(`الحد الأقصى ${MAX_IMAGES} صور لكل إعلان.`);
+        return;
+      }
+
+      const selectedFiles = files.slice(0, remainingSlots);
+      isUploadingImages = true;
+      document.getElementById('submit-property-btn').disabled = true;
+      renderUploadPreviews();
+
+      for (const file of selectedFiles) {
+        if (!file.type.startsWith("image/")) {
+          showToast(`الملف "${file.name}" ليس صورة.`);
+          continue;
+        }
+        if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+          showToast(`حجم الصورة "${file.name}" أكبر من ${MAX_FILE_SIZE_MB} ميجابايت.`);
+          continue;
+        }
+        try {
+          const url = await uploadSingleToCloudinary(file);
+          uploadedImages.push(url);
+          renderUploadPreviews();
+        } catch (err) {
+          console.error(err);
+          showToast(`تعذر رفع "${file.name}"، حاول مرة أخرى.`);
+        }
+      }
+
+      isUploadingImages = false;
+      document.getElementById('submit-property-btn').disabled = false;
+      renderUploadPreviews();
+    }
+
     function normalizeProperties(data) {
-      return (Array.isArray(data) ? data : (data.properties || [])).map(item => ({
-        id: item.id,
-        title: item.title || "",
-        type: item.type || "أرض",
-        purpose: item.purpose === "بيع" ? "للبيع" : (item.purpose || "للبيع"),
-        source: item.source || "مالك مباشر",
-        plotNumber: item.plot || item.plotNumber || "",
-        price: Number(item.price || 0),
-        area: Number(item.area || 0),
-        rooms: item.rooms ?? 0,
-        location: item.location ? (item.location.includes("قنا") ? item.location : `محافظة قنا - ${item.location}`) : "محافظة قنا",
-        desc: item.desc || "",
-        image: item.image || "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80"
-      }));
+      return (Array.isArray(data) ? data : (data.properties || [])).map(item => {
+        const imgs = Array.isArray(item.images) && item.images.length
+          ? item.images.map(optimizeCloudinaryUrl)
+          : [optimizeCloudinaryUrl(item.image || FALLBACK_IMAGE)];
+
+        return {
+          id: item.id,
+          title: item.title || "",
+          type: item.type || "أرض",
+          purpose: item.purpose === "بيع" ? "للبيع" : (item.purpose || "للبيع"),
+          source: item.source || "مالك مباشر",
+          plotNumber: item.plot || item.plotNumber || "",
+          price: Number(item.price || 0),
+          area: Number(item.area || 0),
+          rooms: item.rooms ?? 0,
+          location: item.location ? (item.location.includes("قنا") ? item.location : `محافظة قنا - ${item.location}`) : "محافظة قنا",
+          desc: item.desc || "",
+          image: imgs[0],
+          images: imgs
+        };
+      });
     }
 
     async function loadProperties() {
@@ -881,7 +1084,7 @@
         return `
           <div class="card">
             <div class="card-img-wrap">
-              <img src="${p.image}" alt="${p.title}" />
+              <img src="${p.image}" alt="${p.title}" loading="lazy" />
               <span class="tag-purpose">${p.purpose}</span>
               <span class="tag-type">${p.type}</span>
             </div>
@@ -912,9 +1115,20 @@
       if (!prop) return;
 
       const showRooms = prop.type !== 'أرض' && Number(prop.rooms) > 0;
+      const imgs = prop.images && prop.images.length ? prop.images : [prop.image || FALLBACK_IMAGE];
 
       document.getElementById('m-prop-id').value = prop.id;
-      document.getElementById('m-img').src = prop.image;
+      document.getElementById('m-img').src = imgs[0];
+
+      const thumbsEl = document.getElementById('m-thumbs');
+      if (imgs.length > 1) {
+        thumbsEl.innerHTML = imgs.map((src, i) => `
+          <img src="${src}" class="${i === 0 ? 'active' : ''}" onclick="selectModalImage(this, '${src}')" alt="صورة ${i + 1}" />
+        `).join('');
+      } else {
+        thumbsEl.innerHTML = '';
+      }
+
       document.getElementById('m-source').textContent = prop.source;
       document.getElementById('m-badge').textContent = `${prop.type} • ${prop.purpose}`;
       document.getElementById('m-price').textContent = formatPrice(prop.price, prop.purpose);
@@ -927,6 +1141,12 @@
       document.getElementById('property-modal').classList.add('open');
     }
 
+    function selectModalImage(thumbEl, src) {
+      document.getElementById('m-img').src = src;
+      document.querySelectorAll('#m-thumbs img').forEach(img => img.classList.remove('active'));
+      thumbEl.classList.add('active');
+    }
+
     function closeModal() {
       document.getElementById('property-modal').classList.remove('open');
     }
@@ -937,6 +1157,13 @@
 
     async function handleAddProperty(e) {
       e.preventDefault();
+
+      if (isUploadingImages) {
+        showToast("انتظر حتى انتهاء رفع الصور أولاً.");
+        return;
+      }
+
+      const imagesCopy = [...uploadedImages];
       const payload = {
         type: "new_property_request",
         title: document.getElementById('p-title').value.trim(),
@@ -950,10 +1177,12 @@
         rooms: Number(document.getElementById('p-rooms').value || 0),
         sellerName: document.getElementById('p-seller-name').value.trim(),
         sellerPhone: document.getElementById('p-seller-phone').value.trim(),
+        image: imagesCopy[0] || "",
+        images: imagesCopy,
         note: document.getElementById('p-desc').value.trim()
       };
 
-      const waMsg = [
+      const waLines = [
         "السلام عليكم، أرسلت طلب إضافة عقار جديد على منصة عقار | AKAR:",
         `• العنوان: ${payload.title}`,
         `• النوع: ${payload.propertyType} (${payload.purpose})`,
@@ -964,8 +1193,13 @@
         `• صفة العارض: ${payload.source}`,
         `• اسم البائع: ${payload.sellerName}`,
         `• هاتف البائع: ${payload.sellerPhone}`,
-        `• التفاصيل: ${payload.note}`
-      ].join("\n");
+        `• عدد الصور المرفوعة: ${imagesCopy.length}`
+      ];
+      if (imagesCopy.length) {
+        waLines.push(`• روابط الصور:\n${imagesCopy.join("\n")}`);
+      }
+      waLines.push(`• التفاصيل: ${payload.note}`);
+      const waMsg = waLines.join("\n");
 
       try {
         const res = await fetch(`${API_BASE}/requests`, {
@@ -975,9 +1209,11 @@
         });
         if (!res.ok) throw new Error("فشل إرسال الطلب");
 
-        showToast("تم حفظ طلبك! جاري فتح واتساب لإبلاغ الإدارة...");
+        showToast("تم حفظ طلبك والصور! جاري فتح واتساب لإبلاغ الإدارة...");
         window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(waMsg)}`, "_blank");
         document.getElementById('add-property-form').reset();
+        uploadedImages = [];
+        renderUploadPreviews();
         switchView('browse');
       } catch (err) {
         console.error(err);
@@ -1026,6 +1262,7 @@
 
     // Initialize
     toggleRoomsField();
+    renderUploadPreviews();
     loadProperties();
   </script>
 </body>

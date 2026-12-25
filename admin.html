@@ -14,6 +14,7 @@
     input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
     textarea { min-height: 80px; grid-column: 1 / -1; }
     button { padding: 10px 16px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: #10b981; color: #052e16; }
     .btn-secondary { background: #334155; color: #f8fafc; }
     .btn-whatsapp { background: #22c55e; color: #052e16; padding: 6px 12px; font-size: 13px; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block; }
@@ -23,8 +24,16 @@
     .msg { margin-top: 12px; font-size: 14px; color: #34d399; min-height: 20px; }
     .list { margin-top: 14px; display: grid; gap: 10px; }
     .card { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #0f172a; padding: 14px; border-radius: 10px; border: 1px solid #334155; flex-wrap: wrap; }
+    .card-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px; }
+    .prop-thumb { width: 72px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid #334155; flex-shrink: 0; background: #1e293b; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; background: #1e293b; color: #38bdf8; border: 1px solid #334155; margin-inline-start: 6px; }
+    .upload-panel { grid-column: 1 / -1; background: #0f172a; border: 1px dashed #475569; border-radius: 10px; padding: 12px; }
+    .upload-status { font-size: 13px; color: #34d399; margin-top: 8px; }
+    .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 10px; }
+    .preview-item { position: relative; height: 76px; border-radius: 8px; overflow: hidden; border: 1px solid #334155; }
+    .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .preview-remove { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; padding: 0; border-radius: 50%; background: #ef4444; color: #fff; font-size: 13px; line-height: 1; }
   </style>
 </head>
 <body>
@@ -57,11 +66,20 @@
         <input id="plotNumber" placeholder="رقم القطعة (اختياري)" />
         <input id="sellerName" placeholder="اسم البائع (اختياري)" />
         <input id="sellerPhone" placeholder="هاتف البائع (اختياري)" />
-        <input id="image" placeholder="رابط صورة (اختياري)" />
+        <input id="image" placeholder="رابط صورة (اختياري)" oninput="syncManualImageUrl()" />
         <textarea id="desc" placeholder="وصف مختصر للعقار"></textarea>
+
+        <div class="upload-panel">
+          <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">
+            رفع صور مباشرة من الجهاز (حتى 6 صور عبر Cloudinary)
+          </label>
+          <input id="imageFiles" type="file" accept="image/*" multiple onchange="handleAdminImageFiles(event)" />
+          <div class="upload-status" id="adminUploadStatus">لم يتم رفع صور بعد.</div>
+          <div class="preview-grid" id="adminPreviewGrid"></div>
+        </div>
       </div>
       <div class="row">
-        <button class="btn-primary" type="submit">إضافة عقار</button>
+        <button class="btn-primary" id="submitBtn" type="submit">إضافة عقار</button>
         <button class="btn-secondary" type="button" id="refreshBtn">تحديث العقارات</button>
         <button class="btn-secondary" type="button" id="refreshReqBtn">تحديث الطلبات الواردة</button>
       </div>
@@ -78,10 +96,19 @@
 
   <script>
     const API_BASE = "https://akar-qena-app-production.up.railway.app";
+    const CLOUDINARY_CLOUD_NAME = "dlnsyixx";
+    const CLOUDINARY_UPLOAD_PRESET = "akar_qena_imgs";
+    const MAX_IMAGES = 6;
+    const MAX_FILE_SIZE_MB = 10;
+
     const keyInput = document.getElementById("adminKey");
     const msgEl = document.getElementById("msg");
     const listEl = document.getElementById("list");
     const reqListEl = document.getElementById("requestsList");
+    const submitBtn = document.getElementById("submitBtn");
+
+    let adminImages = [];
+    let isUploadingAdminImages = false;
 
     keyInput.value = sessionStorage.getItem("akar_admin_key") || "";
     keyInput.addEventListener("input", () => sessionStorage.setItem("akar_admin_key", keyInput.value.trim()));
@@ -108,6 +135,104 @@
       msgEl.textContent = text;
     }
 
+    function optimizeCloudinaryUrl(url) {
+      if (!url || typeof url !== "string") return "";
+      if (url.includes("res.cloudinary.com") && url.includes("/upload/") && !url.includes("/upload/f_auto,q_auto/")) {
+        return url.replace("/upload/", "/upload/f_auto,q_auto/");
+      }
+      return url;
+    }
+
+    async function uploadSingleToCloudinary(file) {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      formData.append("folder", "akar-qena/properties");
+
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+        { method: "POST", body: formData }
+      );
+      if (!res.ok) throw new Error("فشل رفع الصورة");
+      const data = await res.json();
+      return optimizeCloudinaryUrl(data.secure_url);
+    }
+
+    function renderAdminPreviews() {
+      const grid = document.getElementById("adminPreviewGrid");
+      const statusEl = document.getElementById("adminUploadStatus");
+
+      if (isUploadingAdminImages) {
+        statusEl.textContent = "⏳ جاري رفع الصور إلى Cloudinary...";
+      } else if (adminImages.length > 0) {
+        statusEl.textContent = `✅ جاهز للنشر: ${adminImages.length} من ${MAX_IMAGES} صور.`;
+      } else {
+        statusEl.textContent = "لم يتم رفع صور بعد.";
+      }
+
+      grid.innerHTML = adminImages.map((url, idx) => `
+        <div class="preview-item">
+          <img src="${url}" alt="صورة ${idx + 1}" />
+          <button type="button" class="preview-remove" onclick="removeAdminImage(${idx})">×</button>
+        </div>
+      `).join("");
+    }
+
+    function syncManualImageUrl() {
+      const manualUrl = optimizeCloudinaryUrl(document.getElementById("image").value.trim());
+      if (manualUrl && adminImages.length === 0) {
+        document.getElementById("adminUploadStatus").textContent = "تم تحديد رابط صورة يدوي.";
+      } else if (!manualUrl && adminImages.length === 0 && !isUploadingAdminImages) {
+        document.getElementById("adminUploadStatus").textContent = "لم يتم رفع صور بعد.";
+      }
+    }
+
+    function removeAdminImage(idx) {
+      adminImages.splice(idx, 1);
+      document.getElementById("image").value = adminImages[0] || "";
+      renderAdminPreviews();
+    }
+
+    async function handleAdminImageFiles(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = "";
+      if (!files.length) return;
+
+      const slots = MAX_IMAGES - adminImages.length;
+      if (slots <= 0) {
+        setMsg(`الحد الأقصى ${MAX_IMAGES} صور للعقار.`, true);
+        return;
+      }
+
+      isUploadingAdminImages = true;
+      submitBtn.disabled = true;
+      renderAdminPreviews();
+
+      for (const file of files.slice(0, slots)) {
+        if (!file.type.startsWith("image/")) {
+          setMsg(`الملف "${file.name}" ليس صورة.`, true);
+          continue;
+        }
+        if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+          setMsg(`حجم "${file.name}" أكبر من ${MAX_FILE_SIZE_MB} ميجابايت.`, true);
+          continue;
+        }
+        try {
+          const url = await uploadSingleToCloudinary(file);
+          adminImages.push(url);
+          document.getElementById("image").value = adminImages[0];
+          renderAdminPreviews();
+        } catch (err) {
+          console.error(err);
+          setMsg(`تعذر رفع "${file.name}".`, true);
+        }
+      }
+
+      isUploadingAdminImages = false;
+      submitBtn.disabled = false;
+      renderAdminPreviews();
+    }
+
     async function loadProps() {
       listEl.innerHTML = "جاري التحميل...";
       const res = await fetch(`${API_BASE}/api/properties`);
@@ -117,17 +242,24 @@
         listEl.innerHTML = "<p class='sub'>لا توجد عقارات حالياً.</p>";
         return;
       }
-      listEl.innerHTML = items.map(p => `
-        <div class="card">
-          <div>
-            <strong>${p.type || "عقار"} (${p.purpose || ""})</strong> — ${p.location || ""}<br/>
-            <span class="sub">السعر: ${p.price || 0} | المساحة: ${p.area || 0} م²</span>
+      listEl.innerHTML = items.map(p => {
+        const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+        const thumb = imgs[0] || "";
+        return `
+          <div class="card">
+            <div class="card-left">
+              ${thumb ? `<img class="prop-thumb" src="${thumb}" alt="${p.title || "عقار"}" />` : ""}
+              <div>
+                <strong>${p.type || "عقار"} (${p.purpose || ""})</strong> — ${p.location || ""}<br/>
+                <span class="sub">السعر: ${p.price || 0} | المساحة: ${p.area || 0} م² | الصور: ${imgs.length}</span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn-danger" onclick="deleteProp('${p._id || p.id || ""}')">حذف</button>
+            </div>
           </div>
-          <div class="actions">
-            <button class="btn-danger" onclick="deleteProp('${p._id || p.id || ""}')">حذف</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     async function loadRequests() {
@@ -150,6 +282,7 @@
         const isAddReq = r.type === "new_property_request";
         const phone = isAddReq ? r.sellerPhone : r.buyerPhone;
         const waPhone = normalizePhone(phone);
+        const imgsCount = Array.isArray(r.images) ? r.images.length : (r.image ? 1 : 0);
         const waText = encodeURIComponent(
           isAddReq
             ? `مرحباً ${r.sellerName || ""}، بخصوص طلب إضافة العقار (${r.title || ""}) على منصة عقار | AKAR.`
@@ -160,7 +293,8 @@
           <div class="card">
             <div>
               <strong>${isAddReq ? "طلب إضافة عقار" : "طلب تواصل مشتري"}</strong>
-              <span class="badge">${r.status || "جديد"}</span><br/>
+              <span class="badge">${r.status || "جديد"}</span>
+              ${isAddReq ? `<span class="badge">صور: ${imgsCount}</span>` : ""}<br/>
               <span class="sub">
                 ${isAddReq
                   ? `العنوان: ${r.title || "-"} | النوع: ${r.propertyType || "-"} | الغرض: ${r.purpose || "-"} | المكان: ${r.location || "-"} | السعر: ${r.price || 0} | البائع: ${r.sellerName || "-"} (${r.sellerPhone || "-"})`
@@ -191,7 +325,15 @@
       document.getElementById("sellerName").value = r.sellerName || "";
       document.getElementById("sellerPhone").value = r.sellerPhone || "";
       document.getElementById("desc").value = r.note || "";
-      setMsg("تم نقل بيانات الطلب إلى الفورم — راجعها واضغط إضافة عقار.");
+
+      const reqImgs = Array.isArray(r.images) && r.images.length
+        ? r.images.map(optimizeCloudinaryUrl)
+        : (r.image ? [optimizeCloudinaryUrl(r.image)] : []);
+      adminImages = reqImgs.slice(0, MAX_IMAGES);
+      document.getElementById("image").value = adminImages[0] || "";
+      renderAdminPreviews();
+
+      setMsg("تم نقل بيانات الطلب والصور إلى الفورم — راجعها واضغط إضافة عقار.");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -211,7 +353,15 @@
 
     document.getElementById("addForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isUploadingAdminImages) {
+        setMsg("انتظر حتى انتهاء رفع الصور أولاً.", true);
+        return;
+      }
       setMsg("جاري الإضافة...");
+
+      const manualUrl = optimizeCloudinaryUrl(document.getElementById("image").value.trim());
+      const imagesToSend = adminImages.length ? [...adminImages] : (manualUrl ? [manualUrl] : []);
+
       const payload = {
         type: document.getElementById("type").value,
         purpose: document.getElementById("purpose").value,
@@ -223,7 +373,8 @@
         plotNumber: document.getElementById("plotNumber").value.trim(),
         sellerName: document.getElementById("sellerName").value.trim(),
         sellerPhone: document.getElementById("sellerPhone").value.trim(),
-        image: document.getElementById("image").value.trim(),
+        image: imagesToSend[0] || "",
+        images: imagesToSend,
         desc: document.getElementById("desc").value.trim()
       };
       const res = await fetch(`${API_BASE}/api/properties`, {
@@ -236,6 +387,8 @@
         return;
       }
       e.target.reset();
+      adminImages = [];
+      renderAdminPreviews();
       setMsg("تمت إضافة العقار بنجاح.");
       loadProps();
     });
@@ -256,6 +409,7 @@
 
     document.getElementById("refreshBtn").addEventListener("click", loadProps);
     document.getElementById("refreshReqBtn").addEventListener("click", loadRequests);
+    renderAdminPreviews();
     loadProps();
     if (keyInput.value.trim()) loadRequests();
   </script>
