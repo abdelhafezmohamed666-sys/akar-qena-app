@@ -1000,8 +1000,7 @@
     // Initialize
     toggleRoomsField();
     renderProperties();
-  const API_BASE = "https://akar-qena-app-production.up.railway.app";
-
+  const BACKEND_API_BASE = "https://akar-qena-app-production.up.railway.app";
 async function fetchBackendProperties() {
   try {
     const res = await fetch(`${API_BASE}/api/properties`);
@@ -1016,7 +1015,7 @@ async function fetchBackendProperties() {
 }
 
 async function submitLeadToBackend(payload) {
-  const res = await fetch(`${API_BASE}/api/requests`, {
+  const res = await fetch(`${BACKEND_API_BASE}/api/requests`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
