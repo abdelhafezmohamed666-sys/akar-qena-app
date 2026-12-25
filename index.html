@@ -815,25 +815,30 @@
       if (viewName === 'add') toggleRoomsField();
     }
 
+    function normalizeProperties(data) {
+      return (Array.isArray(data) ? data : (data.properties || [])).map(item => ({
+        id: item.id,
+        title: item.title || "",
+        type: item.type || "أرض",
+        purpose: item.purpose === "بيع" ? "للبيع" : (item.purpose || "للبيع"),
+        source: item.source || "مالك مباشر",
+        plotNumber: item.plot || item.plotNumber || "",
+        price: Number(item.price || 0),
+        area: Number(item.area || 0),
+        rooms: item.rooms ?? 0,
+        location: item.location ? (item.location.includes("قنا") ? item.location : `محافظة قنا - ${item.location}`) : "محافظة قنا",
+        desc: item.desc || "",
+        image: item.image || "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80"
+      }));
+    }
+
     async function loadProperties() {
       try {
         const res = await fetch(`${API_BASE}/properties`);
         if (!res.ok) throw new Error("فشل جلب العقارات");
         const data = await res.json();
-        properties = (Array.isArray(data) ? data : (data.properties || [])).map(item => ({
-          id: item.id,
-          title: item.title || "",
-          type: item.type || "أرض",
-          purpose: item.purpose === "بيع" ? "للبيع" : (item.purpose || "للبيع"),
-          source: item.source || "مالك مباشر",
-          plotNumber: item.plot || item.plotNumber || "",
-          price: Number(item.price || 0),
-          area: Number(item.area || 0),
-          rooms: item.rooms ?? 0,
-          location: item.location ? (item.location.includes("قنا") ? item.location : `محافظة قنا - ${item.location}`) : "محافظة قنا",
-          desc: item.desc || "",
-          image: item.image || "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80"
-        }));
+        properties = normalizeProperties(data);
+        window.AKAR_BACKEND_PROPERTIES = data;
         renderProperties();
       } catch (err) {
         console.error(err);
@@ -997,33 +1002,33 @@
       }
     }
 
+    async function fetchBackendProperties() {
+      try {
+        const res = await fetch(`${API_BASE}/properties`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          window.AKAR_BACKEND_PROPERTIES = data;
+          properties = normalizeProperties(data);
+          renderProperties();
+        }
+      } catch (err) {
+        console.warn("Fallback to local properties:", err);
+      }
+    }
+
+    async function submitLeadToBackend(payload) {
+      const res = await fetch(`${API_BASE}/requests`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      return res.ok;
+    }
+
     // Initialize
     toggleRoomsField();
-    renderProperties();
-  const BACKEND_API_BASE = "https://akar-qena-app-production.up.railway.app";
-async function fetchBackendProperties() {
-  try {
-    const res = await fetch(`${API_BASE}/api/properties`);
-    if (!res.ok) return;
-    const data = await res.json();
-    if (Array.isArray(data) && data.length) {
-      window.AKAR_BACKEND_PROPERTIES = data;
-    }
-  } catch (err) {
-    console.warn("Fallback to local properties:", err);
-  }
-}
-
-async function submitLeadToBackend(payload) {
-  const res = await fetch(`${BACKEND_API_BASE}/api/requests`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  return res.ok;
-}
-
-fetchBackendProperties();
+    loadProperties();
   </script>
 </body>
 </html>
