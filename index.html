@@ -624,17 +624,12 @@
   <section id="view-add" class="view-section">
     <div class="container">
       <div class="panel-box">
-        <h3 style="color: var(--primary); font-size: 1.4rem;">إضافة قطعة أو عقار جديد — محافظة قنا</h3>
+        <h3 style="color: var(--primary); font-size: 1.4rem;">إرسال طلب إضافة قطعة أو عقار — محافظة قنا</h3>
         <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 0.3rem;">
-          جميع معلومات الاتصال محمية والخصوصية محمية ولا تظهر لأي مشترٍ. عمولة المنصة 1% فقط عند إتمام الصفقة.
+          أرسل بيانات عقارك وسيتم مراجعته ونشره عبر إدارة المنصة. جميع معلومات الاتصال محمية ولا تظهر لأي مشترٍ. عمولة المنصة 1% فقط عند إتمام الصفقة.
         </p>
 
         <form id="add-property-form" class="form-grid" onsubmit="handleAddProperty(event)">
-          <div class="form-group full">
-            <label>مفتاح الإدارة (ADMIN_KEY للنشر على السيرفر)</label>
-            <input type="password" id="p-admin-key" class="form-control" placeholder="أدخل مفتاح الإدارة" required />
-          </div>
-
           <div class="form-group full">
             <label>عنوان الإعلان</label>
             <input type="text" id="p-title" class="form-control" placeholder="مثال: قطعة أرض مميزة بحدود واضحة في قنا الجديدة" required />
@@ -670,6 +665,7 @@
             <select id="p-purpose" class="form-control">
               <option value="للبيع">للبيع</option>
               <option value="للإيجار">للإيجار</option>
+              <option value="للبيع أو للإيجار">للبيع أو للإيجار</option>
             </select>
           </div>
 
@@ -712,7 +708,7 @@
           </div>
 
           <div class="form-group full">
-            <button type="submit" class="btn-primary">نشر وحفظ العقار في السيرفر</button>
+            <button type="submit" class="btn-primary">إرسال طلب إضافة العقار للإدارة</button>
           </div>
         </form>
       </div>
@@ -795,7 +791,7 @@
 
     function formatPrice(num, purpose) {
       const formatted = Number(num || 0).toLocaleString('ar-EG');
-      return String(purpose).includes('إيجار') ? `${formatted} ج.م / شهرياً` : `${formatted} ج.م`;
+      return purpose === 'للإيجار' ? `${formatted} ج.م / شهرياً` : `${formatted} ج.م`;
     }
 
     function showToast(msg) {
@@ -859,7 +855,10 @@
           p.location.toLowerCase().includes(search) ||
           p.plotNumber.toLowerCase().includes(search);
         const matchType = type === 'all' || p.type === type;
-        const matchPurpose = purpose === 'all' || p.purpose === purpose;
+        const matchPurpose =
+          purpose === 'all' ||
+          p.purpose === purpose ||
+          p.purpose === 'للبيع أو للإيجار';
         return matchSearch && matchType && matchPurpose;
       });
 
@@ -935,45 +934,35 @@
 
     async function handleAddProperty(e) {
       e.preventDefault();
-      const adminKey = document.getElementById('p-admin-key').value.trim();
-      const purposeUi = document.getElementById('p-purpose').value;
       const payload = {
+        type: "new_property_request",
         title: document.getElementById('p-title').value.trim(),
         location: document.getElementById('p-location').value.trim(),
         plot: document.getElementById('p-plot').value.trim(),
-        type: document.getElementById('p-type').value,
-        purpose: purposeUi === "للإيجار" ? "إيجار" : "بيع",
+        propertyType: document.getElementById('p-type').value,
+        purpose: document.getElementById('p-purpose').value,
         source: document.getElementById('p-source').value,
         price: Number(document.getElementById('p-price').value),
         area: Number(document.getElementById('p-area').value),
         rooms: Number(document.getElementById('p-rooms').value || 0),
         sellerName: document.getElementById('p-seller-name').value.trim(),
         sellerPhone: document.getElementById('p-seller-phone').value.trim(),
-        desc: document.getElementById('p-desc').value.trim(),
-        image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80"
+        note: document.getElementById('p-desc').value.trim()
       };
 
       try {
-        const res = await fetch(`${API_BASE}/properties`, {
+        const res = await fetch(`${API_BASE}/requests`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-admin-key": adminKey
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          showToast(data.error || "تعذر حفظ العقار — راجع مفتاح الإدارة");
-          return;
-        }
-        showToast("تم حفظ العقار في السيرفر بنجاح!");
+        if (!res.ok) throw new Error("فشل إرسال الطلب");
+        showToast("تم إرسال بيانات عقارك للإدارة للمراجعة والنشر بنجاح!");
         document.getElementById('add-property-form').reset();
-        await loadProperties();
         switchView('browse');
       } catch (err) {
         console.error(err);
-        showToast("حصل خطأ أثناء الاتصال بالسيرفر.");
+        showToast("تعذر إرسال الطلب حالياً، حاول مرة أخرى.");
       }
     }
 
@@ -1000,30 +989,6 @@
         console.error(err);
         showToast("تعذر إرسال الطلب حالياً.");
       }
-    }
-
-    async function fetchBackendProperties() {
-      try {
-        const res = await fetch(`${API_BASE}/properties`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (Array.isArray(data) && data.length) {
-          window.AKAR_BACKEND_PROPERTIES = data;
-          properties = normalizeProperties(data);
-          renderProperties();
-        }
-      } catch (err) {
-        console.warn("Fallback to local properties:", err);
-      }
-    }
-
-    async function submitLeadToBackend(payload) {
-      const res = await fetch(`${API_BASE}/requests`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      return res.ok;
     }
 
     // Initialize
